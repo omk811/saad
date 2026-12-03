@@ -30,7 +30,9 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
  .letterhead img{width:17mm;height:auto}.table-wrap{overflow:visible}table{table-layout:fixed}th,td{border-color:#555;overflow-wrap:anywhere}
  th:nth-child(1){width:11%}th:nth-child(2),th:nth-child(3){width:8%}
  th:nth-child(4){width:20%}th:nth-child(6){width:9%}
- thead{display:table-header-group}tr{break-inside:avoid}
+ thead{display:table-header-group}tbody{display:table-row-group}tr,td{break-inside:auto;page-break-inside:auto}
+ html,body,main,#archive,#reportOutput,.table-wrap{height:auto!important;max-height:none!important;overflow:visible!important}
+ table{break-inside:auto;page-break-inside:auto}
  .absent-list{min-width:0;line-height:1.65;padding-right:1.4em}.absent-list li{padding:1.5mm 0;border-bottom:0.4pt solid #bbb;overflow-wrap:normal;word-break:normal}.absent-count{color:#222}
  #reportOutput h3{text-align:center;font-size:15pt;margin:3mm 0}
 }
@@ -332,7 +334,30 @@ el('save').addEventListener('click',() => save(false));
 el('approve').addEventListener('click',approve);
 for (const id of ['reportDate','reportPeriod']) el(id).addEventListener('change',clearReport);
 el('report').addEventListener('click',showReport);
-el('print').addEventListener('click',() => window.print());
+function printReport() {
+  if (el('reportOutput').hidden || !el('reportRows').children.length) return;
+  const page = window.open('','_blank');
+  if (!page) {
+    status('reportStatus','اسمح بفتح نافذة الطباعة، ثم اضغط طباعة التقرير مرة أخرى.',true);
+    return;
+  }
+  const css = document.querySelector('style').textContent;
+  const report = el('reportOutput').cloneNode(true);
+  report.removeAttribute('hidden');
+  page.document.open();
+  page.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير حضور وغياب الطلبة</title><style>'+css+
+    'body{background:white}main{width:100%;max-width:none}.print-action{margin:12px}@media print{.print-action{display:none!important}}</style></head><body>'+
+    '<button class="print-action" onclick="window.print()">طباعة / حفظ PDF</button><main id="archive">'+report.outerHTML+'</main></body></html>');
+  page.document.close();
+  status('reportStatus','فُتح التقرير كاملًا في نافذة طباعة مستقلة تشمل جميع الصفوف والشعب.');
+  const ready = () => {
+    const fonts = page.document.fonts ? page.document.fonts.ready : Promise.resolve();
+    fonts.then(() => page.requestAnimationFrame(() => page.requestAnimationFrame(() => { page.focus(); page.print(); })));
+  };
+  if (page.document.readyState === 'complete') ready();
+  else page.addEventListener('load',ready,{once:true});
+}
+el('print').addEventListener('click',printReport);
 options('grade',grades,'اختر الصف');
 options('reportPeriod',Array.from({length:8},(_,i) => [String(i+1),'الحصة '+digits(i+1)]),'جميع الحصص');
 call('attendanceBootstrap').then(today => {
