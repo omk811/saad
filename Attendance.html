@@ -18,6 +18,7 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
 .status{margin:.6rem 0 0;min-height:1.6em}.status.error{color:#992538}footer{text-align:center;font-size:.87rem}
 .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right}th,td{padding:8px;border:1px solid var(--line);vertical-align:top}th{background:#e9f4f0}.letterhead{display:none}
 #reportRows td:last-child{text-align:center}
+.absent-list{margin:0;padding:0 1.5em 0 0;min-width:210px;line-height:1.8}.absent-list li{padding:5px 4px;border-bottom:1px solid #d6e1dd;break-inside:avoid;overflow-wrap:normal;word-break:normal}.absent-list li:last-child{border-bottom:0}.absent-count{display:block;font-size:.85em;font-weight:700;margin-bottom:5px;color:#52655f}
 .approval-box{display:inline-grid;place-items:center;box-sizing:border-box;width:1.2em;height:1.2em;border:1px solid currentColor;line-height:1;font-weight:700;color:#111}
 .pending{color:#603a11}
 [hidden]{display:none!important}
@@ -30,6 +31,7 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
  th:nth-child(1){width:11%}th:nth-child(2),th:nth-child(3){width:8%}
  th:nth-child(4){width:20%}th:nth-child(6){width:9%}
  thead{display:table-header-group}tr{break-inside:avoid}
+ .absent-list{min-width:0;line-height:1.65;padding-right:1.4em}.absent-list li{padding:1.5mm 0;border-bottom:0.4pt solid #bbb;overflow-wrap:normal;word-break:normal}.absent-count{color:#222}
  #reportOutput h3{text-align:center;font-size:15pt;margin:3mm 0}
 }
 </style>
@@ -279,7 +281,21 @@ async function showReport() {
       }
       const details = row.insertCell();
       if (record.saved) {
-        details.textContent = record.absent.join('، ') || 'الجميع حاضر';
+        if (record.absent.length) {
+          const count = document.createElement('span');
+          count.className = 'absent-count';
+          count.textContent = 'عدد الغائبين: '+digits(record.absent.length);
+          const list = document.createElement('ol');
+          list.className = 'absent-list';
+          for (const name of record.absent) {
+            const item = document.createElement('li');
+            item.textContent = name;
+            list.append(item);
+          }
+          details.append(count,list);
+        } else {
+          details.textContent = 'الجميع حاضر';
+        }
         if (!record.approved) {
           const note = document.createElement('div');
           note.className = 'pending';
