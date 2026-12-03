@@ -38,7 +38,7 @@
     const classMeta = $('classPrintMeta');
     if (classMeta) classMeta.textContent = $('classTeacherSelect').value ? label($('classTeacherSelect').value) : 'يرجى اختيار الشعبة';
     if ($('weeklyPrintMeta')) $('weeklyPrintMeta').textContent = 'المعلم ' + $('teacher').value;
-    if ($('lookupPrintMeta')) $('lookupPrintMeta').textContent = $('lookupDay').value + ' — الحصة ' + $('lookupPeriod').value + ' — الصف ' + GRADES[$('lookupClass').value];
+    if ($('lookupPrintMeta')) $('lookupPrintMeta').textContent = $('lookupDay').value + ' — الحصة ' + $('lookupPeriod').value + ' · ' + window.SaadSchoolTimes.periods[Number($('lookupPeriod').value)-1].join(' – ') + ' — الصف ' + GRADES[$('lookupClass').value];
     document.querySelectorAll('.print-selected').forEach(node => node.classList.remove('print-selected'));
     section.classList.add('print-selected');
     document.body.dataset.printTarget = id;
@@ -96,7 +96,7 @@
   if ($('lookupDay')) {
     fill($('lookupDay'), DAYS.map(day => [day, day]));
     $('lookupDay').value = currentDay;
-    fill($('lookupPeriod'), Array.from({ length: 8 }, (_, i) => [String(i + 1), 'الحصة ' + (i + 1)]));
+    fill($('lookupPeriod'), Array.from({ length: 8 }, (_, i) => [String(i + 1), 'الحصة ' + (i + 1) + ' · ' + window.SaadSchoolTimes.periods[i].join(' – ')]));
     fill($('lookupClass'), Object.entries(GRADES));
     function renderLookup() {
       if ($('lookup').hidden) return;

@@ -20,7 +20,7 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 @media(max-width:500px){.school-clock{padding:18px 12px}.school-clock .clock{font-size:clamp(2.75rem,13vw,4rem)}.day-lesson .day-times{grid-column:2;gap:28px}.day-times bdi{font-size:1.25rem}.recess-row{display:block}.recess-row .day-times{margin-top:10px;gap:28px}.lesson-times bdi{font-size:1.65rem}}
 @media print{.school-clock{display:none!important}.lesson-times bdi,.day-times bdi{font-size:11pt}.day-lesson .day-times{grid-column:auto;gap:12px}.day-times>span>span{font-size:8pt}.recess-row{break-inside:avoid;display:flex;padding:8px;margin:4px 0}.recess-row>strong{font-size:11pt}.lesson-times{margin-top:8px}}
 </style>
-</head>
+<script src="assets/school-times.js?v=20261203-winter"></script></head>
 <body>
 <header><div><a href="teachers.html">العودة إلى قسم المعلمين</a><h1>يومي الدراسي</h1><p>مدرسة سعد بن معاذ للتعليم الأساسي</p></div></header>
 <main>
@@ -53,8 +53,7 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 <footer>إعداد الأستاذ خليل البلوشي</footer>
 <script>
 'use strict';
-const periods=[['07:35','08:15'],['08:20','09:00'],['09:05','09:45'],['09:50','10:30'],
- ['10:55','11:35'],['11:40','12:20'],['12:25','13:05'],['13:10','13:50']];
+const periods=window.SaadSchoolTimes.periods;
 const headings=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const grades={5:'الخامس',6:'السادس',7:'السابع',8:'الثامن'};
 const names={'خليل عربي':'الأستاذ خليل البلوشي'};
