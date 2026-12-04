@@ -1,6 +1,6 @@
 {
   "name": "saad-school-portal",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "البوابة الرقمية لمدرسة سعد بن معاذ للتعليم الأساسي",
   "scripts": {

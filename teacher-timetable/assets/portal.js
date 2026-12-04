@@ -25,6 +25,10 @@
     if (weekday === 'Fri' || weekday === 'Sat') {
       return { active: false, text: 'عطلة نهاية الأسبوع · ' + displayTime };
     }
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
+    const date=parts.year+'-'+parts.month+'-'+parts.day;
+    if(date<'2026-11-01'||date>'2027-03-25')return {active:false,text:'التوقيت يحتاج تحديثًا · '+displayTime};
+    if(window.SaadDayStatus){const s=window.SaadDayStatus(now);return {active:s.remaining!==null||s.current==='الفسحة',text:s.current+' · '+displayTime};}
     const mins = toMin(timeStr);
     const active = BELLS.find(b => mins >= toMin(b.start) && mins < toMin(b.end));
     if (active) {

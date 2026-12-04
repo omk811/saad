@@ -11,9 +11,10 @@ function status(now){
  if(day==='Fri'||day==='Sat')return {current:'عطلة نهاية الأسبوع',next:'—',remaining:null};
  if(date<'2026-11-01'||date>'2027-03-25')return {current:'التوقيت يحتاج تحديثًا',next:'—',remaining:null};
  const current=bells.find(b=>m>=minutes(b[1])&&m<minutes(b[2])),next=bells.find(b=>minutes(b[1])>m);
- return {current:current?'الحصة '+current[0]:m>=630&&m<655?'الفسحة':next?'خارج زمن الحصة':'انتهى الدوام',next:next?'الحصة '+next[0]+' · '+next[1]:'—',remaining:current?minutes(current[2])-m:null};
+ return {current:current?'الحصة '+current[0]:m>=630&&m<655?'الفسحة':next?(m<minutes(bells[0][1])?'قبل بداية الدوام':'فاصل بين الحصص'):'انتهى الدوام',next:next?'الحصة '+next[0]+' · '+next[1]:'—',remaining:current?minutes(current[2])-m:null};
 }
 if(typeof module!=='undefined')module.exports={status};
+root.SaadDayStatus=status;
 if(!root.document)return;
 const d=root.document;
 function render(){const panel=d.querySelector('[data-school-dashboard]');if(!panel)return;const s=status(new Date());panel.querySelector('[data-current]').textContent=s.current;panel.querySelector('[data-next]').textContent=s.next;panel.querySelector('[data-remaining]').textContent=s.remaining===null?'':('متبقي '+s.remaining+' دقيقة');panel.querySelector('[data-network]').textContent=navigator.onLine?'وفق التوقيت الشتوي المعتاد؛ لا يشمل الإجازات والتغييرات':'دون اتصال · قد تكون البيانات قديمة';}
