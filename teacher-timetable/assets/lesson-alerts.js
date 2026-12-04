@@ -10,7 +10,9 @@ function dueEvents({date,time,teacher,schedule,bells,from,to,start=true,end=true
  const slots=schedule[teacher]?.[day]||[];
  return bells.flatMap(([a,b],i)=>slots[i]?[...(start&&time.slice(0,5)===a?[{kind:'start',slot:i+1,group:slots[i],at:a}]:[]),...(end&&time.slice(0,5)===b?[{kind:'end',slot:i+1,group:slots[i],at:b}]:[])]:[]);
 }
-if(typeof module!=='undefined')module.exports={dueEvents};
+function pushError(e){const msg=String(e?.message||'');if(e?.name==='NotAllowedError')return 'لم يُسمح بالإشعارات. راجع إذن الموقع والمتصفح.';if(/push service error|registration failed|AbortError/i.test(msg+' '+e?.name))return 'تعذر التسجيل لدى خدمة الإشعارات في المتصفح. على أندرويد افتح Chrome العادي، حدّثه وخدمات Google Play إن وجدت، وجرّب شبكة أخرى أو Firefox. ثم اضغط إصلاح الاشتراك.';if(e?.name==='InvalidStateError')return 'اشتراك قديم أو عامل خدمة غير جاهز. اضغط إصلاح الاشتراك.';return msg||'خطأ غير معروف';}
+async function acquireSubscription(manager,key,force=false){let sub=await manager.getSubscription();if(sub&&(force||(sub.options?.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join()!==Array.from(key).join()))){if(!await sub.unsubscribe()&&await manager.getSubscription())throw Error('تعذر إزالة الاشتراك القديم');sub=null;}if(sub)return sub;try{return await manager.subscribe({userVisibleOnly:true,applicationServerKey:key});}catch(e){if(e.name!=='AbortError'&&e.name!=='InvalidStateError'&&!/registration failed|push service error/i.test(e.message||''))throw e;const current=await manager.getSubscription();if(current)return current;await new Promise(resolve=>setTimeout(resolve,800));return manager.subscribe({userVisibleOnly:true,applicationServerKey:key});}}
+if(typeof module!=='undefined')module.exports={dueEvents,pushError,acquireSubscription};
 if(!root.document)return;
 const d=root.document,$=id=>d.getElementById(id),API='https://saad-notifications.omk456456.workers.dev';
 let prefs={teacher:'',enabled:false,start:true,end:true,push:false},busy=false,registration=null;
@@ -23,6 +25,7 @@ function render(){
  $('toggleAlerts').textContent=prefs.enabled&&prefs.push?'إيقاف الإشعارات':'تفعيل إشعارات الحصص';
  $('unpinTeacher').disabled=busy||!prefs.teacher;
  $('testAlerts').disabled=busy||!prefs.enabled||!prefs.push;
+ $('repairAlerts').disabled=busy||!prefs.teacher;
  for(const id of ['pinTeacher','toggleAlerts','alertStart','alertEnd'])$(id).disabled=busy;
 }
 function random(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -33,16 +36,17 @@ async function api(path,body){
 }
 async function reg(){
  if(!('serviceWorker' in navigator)||!('PushManager' in root))throw Error('المتصفح لا يدعم Web Push. على iPhone وiPad افتح التطبيق المثبت.');
- if(!registration){await navigator.serviceWorker.register('../sw.js',{scope:'../'});registration=await navigator.serviceWorker.ready}
+ if(!root.isSecureContext)throw Error('افتح الرابط الآمن HTTPS.');
+ if(!registration){const wanted=await navigator.serviceWorker.register('../sw.js',{scope:'../'});let timer;try{registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('عامل الخدمة غير جاهز؛ أعد فتح الصفحة.')),15000)})]);if(registration.scope!==wanted.scope)throw Error('نطاق عامل الخدمة غير صحيح');}finally{clearTimeout(timer)}}
  return registration;
 }
-async function subscribe(){
+async function subscribe(force=false){
  const worker=await reg(),{key}=await api('/key');
  const publicKey=decode(key);if(publicKey.length!==65||publicKey[0]!==4)throw Error('مفتاح الخادم العام غير صالح');
  if(!prefs.id||!prefs.token){prefs.id=random();prefs.token=random();save()}
- let sub=await worker.pushManager.getSubscription();
- if(sub&&sub.options.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join()!==Array.from(publicKey).join()){await sub.unsubscribe();sub=null}
- if(!sub)sub=await worker.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey});
+ status('جارٍ تسجيل الجهاز لدى خدمة الإشعارات في المتصفح…');
+ const sub=await acquireSubscription(worker.pushManager,publicKey,force);
+ status('جارٍ حفظ اشتراك الجهاز لدى خادم المدرسة…');
  await api('/subscribe',{id:prefs.id,token:prefs.token,teacher:prefs.teacher,start:prefs.start,end:prefs.end,subscription:sub.toJSON()});
  prefs.enabled=true;prefs.push=true;save();status('تم تسجيل الجهاز للإشعارات الخلفية. تصل إشعارات الحصص في أيام الدوام المعتمدة، حسب دعم الجهاز والاتصال.');
 }
@@ -53,7 +57,7 @@ async function stop(){
  if(prefs.id&&prefs.token){try{await api('/unsubscribe',{id:prefs.id,token:prefs.token})}catch{status('أوقف اشتراك الجهاز؛ تعذر تنظيف السجل في الخادم.');return}}
  status('أوقفت الإشعارات.');
 }
-async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){status('تعذر إكمال العملية: '+e.message)}finally{busy=false;render()}}
+async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){status('تعذر إكمال العملية: '+pushError(e))}finally{busy=false;render()}}
 root.SaadAlerts={get teacher(){return prefs.teacher},tick(){}};
 d.addEventListener('DOMContentLoaded',()=>{
  if(!root.SAAD_TIMETABLE?.teachers?.[prefs.teacher]){prefs.teacher='';prefs.enabled=false;prefs.push=false;try{save()}catch{}}
@@ -64,6 +68,13 @@ d.addEventListener('DOMContentLoaded',()=>{
  $('pinTeacher').addEventListener('click',()=>run(async()=>{if($('mode').value!=='teacher')return status('اختر عرض معلم أولًا.');const name=$('who').value;if(name===prefs.teacher)return status('هذا المعلم مثبت بالفعل.');if(prefs.push)await stop();prefs.teacher=name;prefs.enabled=false;save();status('تم تثبيت المعلم. فعّل الإشعارات عند الرغبة.')}));
  $('unpinTeacher').addEventListener('click',()=>run(async()=>{if(prefs.push)await stop();prefs.teacher='';prefs.enabled=false;save();status('أُلغي تثبيت المعلم والإشعارات.')}));
  for(const [id,k] of [['alertStart','start'],['alertEnd','end']])$(id).addEventListener('change',()=>run(async()=>{const old=prefs[k];prefs[k]=$(id).checked;try{if(prefs.enabled)await subscribe();else save()}catch(e){prefs[k]=old;throw e}}));
+ $('repairAlerts').addEventListener('click',()=>run(async()=>{
+ if(!prefs.teacher)return status('ثبّت اسم المعلم أولًا.');
+ if(!prefs.start&&!prefs.end)return status('اختر بداية الحصة أو نهايتها.');
+ if(!root.Notification)return status('افتح الموقع في Chrome أو Firefox مباشرة؛ على iPhone وiPad افتح التطبيق المثبت.');
+ if(await root.Notification.requestPermission()!=='granted')return status('اسمح بالإشعارات من إعدادات الموقع والمتصفح.');
+ prefs.enabled=false;prefs.push=false;save();await subscribe(true);
+ }));
  $('testAlerts').addEventListener('click',()=>run(async()=>{
  if(!prefs.enabled||!prefs.push||!prefs.id||!prefs.token)return status('فعّل الإشعارات أولًا.');
  const worker=await reg();if(!await worker.pushManager.getSubscription()||root.Notification?.permission!=='granted')return status('أعد تفعيل الإشعارات أولًا.');
