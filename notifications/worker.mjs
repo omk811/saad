@@ -36,7 +36,7 @@ export default {
  async fetch(request,env){
  const path=new URL(request.url).pathname;
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
- if(path==='/health'&&request.method==='GET')return reply({ok:true,ready:!!(env.DB&&env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY)});
+ if(path==='/health'&&request.method==='GET')return reply({ok:true,ready:!!(env.DB&&env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY),configured:{database:!!env.DB,publicKey:!!env.VAPID_PUBLIC_KEY,privateKey:!!env.VAPID_PRIVATE_KEY}});
  if(request.headers.get('Origin')!==origin)return reply({error:'Origin not allowed'},403);
  if(!env.DB||!env.VAPID_PUBLIC_KEY||!env.VAPID_PRIVATE_KEY)return reply({error:'Not configured'},503);
  if(path==='/key'&&request.method==='GET')return reply({key:env.VAPID_PUBLIC_KEY});
