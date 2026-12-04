@@ -30,7 +30,7 @@ button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:v
 [hidden]{display:none!important}
 @page{size:A4 portrait;margin:11mm}
 @media print{
- body{background:white;color:black;font-size:10pt}header,footer,#authGate,#form,#reportControls{display:none!important}
+ body{background:white;color:black;font-size:10pt}header,footer,#authGate,#attendanceGate,#form,#reportControls{display:none!important}
  main,#archive{margin:0;padding:0;border:0;width:100%;max-width:none;box-shadow:none}#archive>h2{display:none}
  #reportOutput .letterhead{display:grid;grid-template-columns:1fr 28mm 1fr;align-items:center;text-align:center;border-bottom:1pt solid #333;padding-bottom:3mm;gap:4mm}
  .letterhead img{width:17mm;height:auto}.table-wrap{overflow:visible}table{table-layout:fixed}th,td{border-color:#555;overflow-wrap:anywhere}
@@ -47,7 +47,7 @@ button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:v
 <body>
 <header><div class="header-bar"><a href="https://omk811.github.io/saad/">← العودة إلى بوابة سعد</a></div><h1>حضور وغياب الطلبة</h1><div id="today" aria-live="polite">جارٍ تحديد تاريخ اليوم…</div></header>
 <main>
-<section id="attendanceGate" aria-labelledby="gateTitle"><h2 id="gateTitle">دخول سجل الحضور والغياب</h2><form id="pinForm"><label for="attendancePin">رمز الدخول (٤ أرقام)</label><input id="attendancePin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off" pattern="[0-9٠-٩۰-۹]{4}" aria-describedby="pinStatus"><button type="submit" id="pinSubmit" class="primary">دخول</button><p id="pinStatus" role="status"></p></form></section>
+<section id="attendanceGate" aria-labelledby="gateTitle"><h2 id="gateTitle">دخول سجل الحضور والغياب</h2><p class="hint">إصدار الدخول بالرمز · 20261204r4</p><form id="pinForm"><label for="attendancePin">رمز الدخول (٤ أرقام)</label><input id="attendancePin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off" pattern="[0-9٠-٩۰-۹]{4}" aria-describedby="pinStatus"><button type="submit" id="pinSubmit" class="primary">دخول</button><p id="pinStatus" role="status"></p></form></section>
 <div id="attendanceContent" hidden>
 <section id="form" aria-labelledby="formTitle">
 <h2 id="formTitle">تسجيل الحصة</h2>
