@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+test('test push button uses registered device credentials and server endpoint',()=>{assert.match(read('teacher-timetable/now.html'),/id="testAlerts" disabled/);assert.match(read('teacher-timetable/assets/lesson-alerts.js'),/api\('\/test',\{id:prefs.id,token:prefs.token\}\)/);const worker=read('notifications/worker.mjs');assert.match(worker,/path==='\/test'/);assert.match(worker,/SELECT \* FROM subscriptions WHERE id=\? AND token_hash=\?/);assert.match(worker,/now-60000/);assert.match(worker,/webpush.sendNotification/);});

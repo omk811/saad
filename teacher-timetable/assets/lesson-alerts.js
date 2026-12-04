@@ -22,6 +22,7 @@ function render(){
  $('alertStart').checked=prefs.start;$('alertEnd').checked=prefs.end;
  $('toggleAlerts').textContent=prefs.enabled&&prefs.push?'إيقاف الإشعارات':'تفعيل إشعارات الحصص';
  $('unpinTeacher').disabled=busy||!prefs.teacher;
+ $('testAlerts').disabled=busy||!prefs.enabled||!prefs.push;
  for(const id of ['pinTeacher','toggleAlerts','alertStart','alertEnd'])$(id).disabled=busy;
 }
 function random(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -63,6 +64,13 @@ d.addEventListener('DOMContentLoaded',()=>{
  $('pinTeacher').addEventListener('click',()=>run(async()=>{if($('mode').value!=='teacher')return status('اختر عرض معلم أولًا.');const name=$('who').value;if(name===prefs.teacher)return status('هذا المعلم مثبت بالفعل.');if(prefs.push)await stop();prefs.teacher=name;prefs.enabled=false;save();status('تم تثبيت المعلم. فعّل الإشعارات عند الرغبة.')}));
  $('unpinTeacher').addEventListener('click',()=>run(async()=>{if(prefs.push)await stop();prefs.teacher='';prefs.enabled=false;save();status('أُلغي تثبيت المعلم والإشعارات.')}));
  for(const [id,k] of [['alertStart','start'],['alertEnd','end']])$(id).addEventListener('change',()=>run(async()=>{const old=prefs[k];prefs[k]=$(id).checked;try{if(prefs.enabled)await subscribe();else save()}catch(e){prefs[k]=old;throw e}}));
+ $('testAlerts').addEventListener('click',()=>run(async()=>{
+ if(!prefs.enabled||!prefs.push||!prefs.id||!prefs.token)return status('فعّل الإشعارات أولًا.');
+ const worker=await reg();if(!await worker.pushManager.getSubscription()||root.Notification?.permission!=='granted')return status('أعد تفعيل الإشعارات أولًا.');
+ status('جارٍ إرسال الإشعار التجريبي عبر الخادم…');
+ await api('/test',{id:prefs.id,token:prefs.token});
+ status('قبلت خدمة الإشعارات طلب الاختبار. تحقق من ظهور الإشعار في جهازك.');
+ }));
  $('toggleAlerts').addEventListener('click',()=>run(async()=>{
  if(prefs.enabled&&prefs.push)return stop();
  if(!prefs.teacher)return status('ثبّت اسم المعلم أولًا.');
