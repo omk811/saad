@@ -114,12 +114,17 @@ test('admin key verification uses constant-time digest and enforces lockout afte
   assert.throws(() => sandbox.verifySubjectAdmin_({ adminKey: 'StrongAdminKey2026!' }), /تجاوز عدد المحاولات/);
 });
 
-test('attendance endpoints allow direct teacher access without password gate', () => {
-  const { sandbox } = loadCodeGs();
-  const bootstrap = sandbox.attendanceBootstrap();
-  assert.equal(bootstrap.timezone, 'Asia/Muscat');
-  assert.throws(() => sandbox.attendanceOpen('99', '1'), /اختر الصف والشعبة/);
-  assert.throws(() => sandbox.attendanceReport('bad-date', ''), /اختر تاريخًا صحيحًا/);
+test('attendance endpoints require a separate four-digit PIN', () => {
+  const { sandbox } = loadCodeGs({ATTENDANCE_PIN:'4837'});
+  assert.throws(()=>sandbox.attendanceBootstrap(),/غير صحيح/);
+  assert.throws(()=>sandbox.attendanceOpen('99','1','0000'),/غير صحيح/);
+  assert.throws(()=>sandbox.attendanceSave({},'0000'),/غير صحيح/);
+  assert.throws(()=>sandbox.attendanceApprove({},'0000'),/غير صحيح/);
+  assert.throws(()=>sandbox.attendanceReport('bad-date','','0000'),/غير صحيح/);
+  assert.equal(sandbox.attendanceBootstrap('4837').timezone,'Asia/Muscat');
+  assert.throws(()=>sandbox.attendanceOpen('99','1','4837'),/اختر الصف والشعبة/);
+  assert.throws(()=>sandbox.attendanceReport('bad-date','','4837'),/اختر تاريخًا صحيحًا/);
+  assert.throws(()=>loadCodeGs().sandbox.attendanceBootstrap('4837'),/يلزم إعداد/);
 });
 
 test('reserve rules enforce exclusions, trainee schedule limits, and daily caps', () => {
