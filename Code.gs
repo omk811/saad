@@ -451,6 +451,7 @@ function attendanceSave(d) {
     const schedule = attendanceSchedule_(today.day,group,today.date);
     if (!Number.isInteger(period) || !schedule.periods[period]?.length) throw Error('لا توجد حصة مجدولة لهذا الاختيار.');
     if (!schedule.teachers.includes(d.teacher)) throw Error('اختر المعلم من القائمة.');
+    if (!schedule.periods[period].includes(d.teacher)) throw Error('المعلم غير مجدول لهذه الحصة.');
     const roster = attendanceRoster_(group);
     if (!roster.length) throw Error('لا توجد أسماء طلبة لهذه الشعبة.');
     if (d.rosterVersion !== attendanceRosterVersion_(roster)) throw Error('تغيرت قائمة الطلبة. أعد تحميل الشعبة.');
@@ -592,6 +593,9 @@ function readinessPublish_(d) {
     seen.add(key);
     grouped.get(row.group).push({slot:row.slot,from:row.from,to:row.to,mode:row.mode,subject:row.subject,teacher:row.teacher,link:row.link});
   }
+  const missing = READINESS_CLASSES_.filter(group=>!grouped.get(group).length);
+  if(missing.length)throw Error('توجد شعب بلا حصص: '+missing.join('، '));
+  for(const [group,rows] of grouped){const ordered=rows.slice().sort((a,b)=>a.from.localeCompare(b.from));for(let i=1;i<ordered.length;i++)if(ordered[i].from<ordered[i-1].to)throw Error('تداخل أوقات الحصص للشعبة '+group);}
   const tab = readinessSheet_(true);
   const row = readinessRow_(tab,date) || tab.getLastRow()+1;
   const published = serverNow();
