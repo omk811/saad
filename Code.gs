@@ -161,12 +161,12 @@ function verifySecretKeys_(propSpecs, rawInput, scope, errorLabel){
   if(attempts>=8)throw Error('تم تجاوز عدد المحاولات المسموح بها مؤقتًا. انتظر 10 دقائق ثم أعد المحاولة.');
   const props=PropertiesService.getScriptProperties();
   const configured=propSpecs
-    .map(spec=>({name:spec.name,min:spec.min,value:String(props.getProperty(spec.name)||'')}))
+    .map(spec=>({name:spec.name,min:spec.min,value:String(props.getProperty(spec.name)||'').trim()}))
     .filter(item=>item.value.length>=item.min);
   if(!configured.length){
     throw Error('يلزم إعداد '+propSpecs[0].name+' برمز لا يقل عن '+propSpecs[0].min+' أحرف في خصائص السكريبت');
   }
-  const input=String(rawInput||'');
+  const input=String(rawInput||'').trim();
   let matched=false;
   for(const item of configured){
     if(constantTimeSha256Equal_(input,item.value))matched=true;
