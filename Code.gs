@@ -25,7 +25,7 @@ function doGet(e){
     if(a==='attendance')return attendancePage_();
     if(a==='readinessPublic')return out({ok:true,...readinessPublic_(e.parameter)});
     if(a==='schoolChangesPublic')return out({ok:true,...schoolChangesPublic_(e.parameter)});
-    if(a==='ping')return out({ok:true});
+    if(a==='ping')return out({ok:true,version:'20261204r4',attendancePinRequired:true});
     if(a==='subjects')return out({ok:true,subjects:getSubjects()});
     if(a==='now')return out({ok:true,...serverNow()});
     if(a==='teachers'||a==='timetable'||a==='records'||a==='bootstrap'){

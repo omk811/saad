@@ -135,7 +135,7 @@ body.reserve-locked main.app{display:none!important}
 <label class="full" for="reservePrintTitleSize">حجم عنوان التقرير بالنقطة<input id="reservePrintTitleSize" type="number" min="12" max="24" step="1" required></label>
 </div>
 <div id="printFontPreview" aria-label="معاينة الخط"><strong id="reservePreviewTitle">جدول توزيع حصص الاحتياط اليومي</strong><p id="reservePreviewHeader">مدرسة سعد بن معاذ للتعليم الأساسي</p><p id="reservePreviewBody">اسم المعلم · الصف والشعبة · الحصة ٣</p></div>
-<p class="print-help">الورقة A4 عمودية. يعتمد عدد الصفحات على حجم الخط وعدد الحصص. للطباعة أو حفظ PDF اختر المقاس A4 والمقياس ١٠٠٪ من نافذة الطباعة.</p>
+<p class="print-help">الورقة A4 عمودية. يضبط النظام حجم المحتوى ليلائم صفحة واحدة. للطباعة أو حفظ PDF اختر المقاس A4 والمقياس ١٠٠٪ من نافذة الطباعة.</p>
 <p class="print-help">تُحفظ اختياراتك على هذا الجهاز. توفر خطوط Tahoma وArial يعتمد على الجهاز المستخدم.</p>
 <p id="printSettingsError" role="status"></p>
 <div class="actions"><button class="primary" id="confirmReservePrint" type="submit">طباعة / حفظ PDF</button><button class="secondary" id="cancelReservePrint" type="button">إلغاء</button></div>
@@ -478,4 +478,4 @@ applyReservePrintSettings(reservePrintSettings);
 async function unlockReserve(key){const err=document.getElementById('reserveLoginError'),btn=document.getElementById('reserveLoginButton');reserveAdminKey=key;btn.disabled=true;err.textContent='جارٍ التحقق...';try{await syncCloud();document.getElementById('reserveAdminPassword').value='';document.body.classList.remove('reserve-locked');document.getElementById('reserveGate').hidden=true;err.textContent='';render();}catch(e){reserveAdminKey='';sessionStorage.removeItem('saad-reserve-admin-session');err.textContent=e.message||'تعذر التحقق من رمز الإدارة';}finally{btn.disabled=false;}}
 document.getElementById('reserveLoginForm').addEventListener('submit',e=>{e.preventDefault();unlockReserve(document.getElementById('reserveAdminPassword').value.trim())});
 if(reserveAdminKey)unlockReserve(reserveAdminKey);
-</script><script src="teacher-timetable/assets/refresh.js?v=20261204" defer></script></body></html>
+</script><script src="teacher-timetable/assets/refresh.js?v=20261204" defer></script><script src="teacher-timetable/assets/print-a4.js?v=20261204r4" defer></script></body></html>
