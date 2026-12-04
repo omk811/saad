@@ -45,18 +45,8 @@ button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:v
 </style>
 </head>
 <body>
-<header><div class="header-bar"><a href="https://omk811.github.io/saad/">← العودة إلى بوابة سعد</a><button type="button" id="logoutBtn" class="logout-btn" hidden>تسجيل خروج</button></div><h1>حضور وغياب الطلبة</h1><div id="today" aria-live="polite">جارٍ تحديد تاريخ اليوم…</div></header>
+<header><div class="header-bar"><a href="https://omk811.github.io/saad/">← العودة إلى بوابة سعد</a></div><h1>حضور وغياب الطلبة</h1><div id="today" aria-live="polite">جارٍ تحديد تاريخ اليوم…</div></header>
 <main>
-<section id="authGate" aria-labelledby="authTitle">
-<h2 id="authTitle">الدخول الآمن لنظام الحضور والغياب</h2>
-<p class="hint">حمايةً لبيانات الطلبة، يلزم إدخال رمز الحضور أو رمز الإدارة المعتمد قبل عرض قوائم الشعب أو تسجيل الغياب.</p>
-<form id="authForm" class="gate-row">
-<label>رمز الدخول المعتمد<input id="accessKeyInput" type="password" autocomplete="current-password" required placeholder="أدخل رمز الدخول"></label>
-<button type="submit" id="authSubmit" class="primary">دخول آمن</button>
-</form>
-<p class="status" id="authStatus" aria-live="polite"></p>
-</section>
-<div id="attendanceApp" hidden>
 <section id="form" aria-labelledby="formTitle">
 <h2 id="formTitle">تسجيل الحصة</h2>
 <div class="controls">
@@ -90,7 +80,6 @@ button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:v
 <div class="table-wrap"><table><thead><tr><th>الصف</th><th>الشعبة</th><th>الحصة</th><th>المعلم</th><th>الغائبون أو حالة التسجيل</th><th>اعتماد</th></tr></thead><tbody id="reportRows"></tbody></table></div>
 </div>
 </section>
-</div>
 </main>
 <footer>إعداد وتطوير: الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
 <script>
@@ -99,7 +88,6 @@ const el = id => document.getElementById(id);
 const grades = [['5','الخامس'],['6','السادس'],['7','السابع'],['8','الثامن']];
 const maxSections = {'5':6,'6':6,'7':7,'8':5};
 const digits = value => String(value).replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[n]);
-let accessKey = '';
 let groupData;
 let loading = false;
 let saving = false;
@@ -201,7 +189,7 @@ async function openGroup() {
   el('grade').disabled = el('section').disabled = el('reload').disabled = true;
   status('formStatus','جارٍ تحميل قوائم الشعبة والجدول…');
   try {
-    groupData = await call('attendanceOpen',grade,section,accessKey);
+    groupData = await call('attendanceOpen',grade,section);
     setToday(groupData.today);
     const periods = Object.keys(groupData.schedule.periods);
     options('period',periods.map(p => [p,'الحصة '+digits(p)]),'اختر الحصة');
@@ -228,7 +216,6 @@ async function save(allPresent) {
   status('formStatus','جارٍ حفظ التسجيل…');
   try {
     const record = await call('attendanceSave',{
-      adminKey:accessKey,
       date:groupData.today.date, grade:el('grade').value, section:el('section').value,
       period, teacher:el('teacher').value, absentIndexes:allPresent ? [] : checked,
       allPresent, rosterVersion:groupData.rosterVersion, revision:previous?.revision || ''
@@ -254,7 +241,6 @@ async function approve() {
   status('formStatus','جارٍ اعتماد الحصة…');
   try {
     const result = await call('attendanceApprove',{
-      adminKey:accessKey,
       date:groupData.today.date, grade:el('grade').value, section:el('section').value,
       period:record.period, revision:record.revision
     });
@@ -282,7 +268,7 @@ async function showReport() {
   status('reportStatus','جارٍ جلب التقرير…');
   try {
     const date = el('reportDate').value;
-    const data = await call('attendanceReport',date,el('reportPeriod').value,accessKey);
+    const data = await call('attendanceReport',date,el('reportPeriod').value);
     if (request !== reportRequest) return;
     const {records} = data;
     if (!records.length) {
@@ -380,45 +366,10 @@ function printReport() {
 el('print').addEventListener('click',printReport);
 options('grade',grades,'اختر الصف');
 options('reportPeriod',Array.from({length:8},(_,i) => [String(i+1),'الحصة '+digits(i+1)]),'جميع الحصص');
-el('authForm').addEventListener('submit',async event => {
-  event.preventDefault();
-  const candidate = el('accessKeyInput').value;
-  if (!candidate) return;
-  el('authSubmit').disabled = true;
-  status('authStatus','جارٍ التحقق من رمز الدخول…');
-  try {
-    const res = await call('attendanceVerify',candidate);
-    accessKey = candidate;
-    el('accessKeyInput').value = '';
-    setToday(res.today);
-    el('authGate').hidden = true;
-    el('attendanceApp').hidden = false;
-    el('logoutBtn').hidden = false;
-    el('grade').disabled = el('report').disabled = false;
-    status('authStatus','');
-  } catch (error) {
-    status('authStatus',error.message || 'تعذّر التحقق من رمز الدخول.',true);
-  } finally {
-    el('authSubmit').disabled = false;
-  }
-});
-el('logoutBtn').addEventListener('click',() => {
-  accessKey = '';
-  groupData = undefined;
-  resetPeriod();
-  clearReport();
-  el('grade').value = '';
-  sections('grade','section','اختر الشعبة');
-  el('grade').disabled = el('report').disabled = true;
-  el('attendanceApp').hidden = true;
-  el('logoutBtn').hidden = true;
-  el('authGate').hidden = false;
-  status('formStatus','');
-  el('accessKeyInput').focus();
-});
 call('attendanceBootstrap').then(today => {
   setToday(today);
-}).catch(error => status('authStatus',error.message || 'تعذّر فتح سجل الحضور والغياب.',true));
+  el('grade').disabled = el('report').disabled = false;
+}).catch(error => status('formStatus',error.message || 'تعذّر فتح سجل الحضور والغياب.',true));
 </script>
 </body>
 </html>

@@ -183,18 +183,6 @@ function verifyStudentAdmin_(d){
 function verifySubjectAdmin_(d){
   verifySecretKeys_([{name:'SUBJECT_ADMIN_KEY',min:12}],d&&d.adminKey,'subject','رمز الإدارة غير صحيح');
 }
-function verifyAttendanceAccess_(adminKey){
-  verifySecretKeys_(
-    [
-      {name:'ATTENDANCE_ACCESS_KEY',min:8},
-      {name:'STUDENT_ADMIN_KEY',min:8},
-      {name:'SUBJECT_ADMIN_KEY',min:12}
-    ],
-    adminKey,
-    'attendance',
-    'رمز الدخول لنظام الحضور والغياب غير صحيح'
-  );
-}
 
 function saveSubjectAll(d){
  const n=String(d.teacher||'').trim(),subject=String(d.subject||'').trim();
@@ -438,13 +426,7 @@ function attendanceBootstrap() {
   return serverNow();
 }
 
-function attendanceVerify(adminKey) {
-  verifyAttendanceAccess_(adminKey);
-  return { ok: true, today: serverNow() };
-}
-
-function attendanceOpen(grade, section, adminKey) {
-  verifyAttendanceAccess_(adminKey);
+function attendanceOpen(grade, section) {
   const today = serverNow();
   const group = attendanceClass_(grade,section);
   const schedule = attendanceSchedule_(today.day,group,today.date);
@@ -459,7 +441,6 @@ function attendanceOpen(grade, section, adminKey) {
 }
 
 function attendanceSave(d) {
-  verifyAttendanceAccess_(d && d.adminKey);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -497,7 +478,6 @@ function attendanceSave(d) {
 }
 
 function attendanceApprove(d) {
-  verifyAttendanceAccess_(d && d.adminKey);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -520,8 +500,7 @@ function attendanceApprove(d) {
   }
 }
 
-function attendanceReport(date, selectedPeriod, adminKey) {
-  verifyAttendanceAccess_(adminKey);
+function attendanceReport(date, selectedPeriod) {
   const today = serverNow();
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today.date) throw Error('اختر تاريخًا صحيحًا.');
   const calendarDate = new Date(date+'T12:00:00Z');

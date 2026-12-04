@@ -114,19 +114,12 @@ test('admin key verification uses constant-time digest and enforces lockout afte
   assert.throws(() => sandbox.verifySubjectAdmin_({ adminKey: 'StrongAdminKey2026!' }), /تجاوز عدد المحاولات/);
 });
 
-test('attendance endpoints require valid access key', () => {
-  const { sandbox } = loadCodeGs({
-    ATTENDANCE_ACCESS_KEY: 'AttendPass2026',
-  });
-
-  assert.throws(() => sandbox.attendanceOpen('5', '1', ''), /غير صحيح/);
-  assert.throws(() => sandbox.attendanceOpen('5', '1', 'wrong'), /غير صحيح/);
-  assert.throws(() => sandbox.attendanceSave({ date: '2026-12-06' }), /غير صحيح/);
-  assert.throws(() => sandbox.attendanceApprove({ date: '2026-12-06' }), /غير صحيح/);
-  assert.throws(() => sandbox.attendanceReport('2026-12-06', '', 'wrong'), /غير صحيح/);
-
-  const verified = sandbox.attendanceVerify('AttendPass2026');
-  assert.equal(verified.ok, true);
+test('attendance endpoints allow direct teacher access without password gate', () => {
+  const { sandbox } = loadCodeGs();
+  const bootstrap = sandbox.attendanceBootstrap();
+  assert.equal(bootstrap.timezone, 'Asia/Muscat');
+  assert.throws(() => sandbox.attendanceOpen('99', '1'), /اختر الصف والشعبة/);
+  assert.throws(() => sandbox.attendanceReport('bad-date', ''), /اختر تاريخًا صحيحًا/);
 });
 
 test('reserve rules enforce exclusions, trainee schedule limits, and daily caps', () => {

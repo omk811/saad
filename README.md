@@ -10,7 +10,7 @@
   - `assets/portal.css` و `assets/theme.css`: نظام التصميم الحديث والخط العربي المحلي.
   - `assets/portal.js`: عرض التاريخ العُماني وحالة الحصة المباشرة وربط الروابط تلقائيًا.
 - `reserve.html`: دفتر الاحتياط اليومي للمسؤولين.
-- `Attendance.html`: واجهة حضور وغياب الطلبة (تُعرض عبر Google Apps Script وتتطلب رمز دخول معتمد).
+- `Attendance.html`: واجهة حضور وغياب الطلبة (تُعرض عبر Google Apps Script مباشرةً للمعلمين).
 - `Code.gs`: الشيفرة الخلفية الرئيسية في Google Apps Script.
 - `parent-meeting/Code.gs`: شيفرة مستقلة لملتقى أولياء الأمور.
 - `sw.js` و `manifest.webmanifest`: دعم التثبيت والتخزين المؤقت للعمل السريع ودون اتصال.
@@ -26,7 +26,6 @@
 | `STUDENTS_PRIVATE_SPREADSHEET_ID` | معرّف ملف سجل الطلاب الخاص وزيارات أولياء الأمور والحضور |
 | `SUBJECT_ADMIN_KEY` | رمز إدارة المواد والاحتياط والجاهزية (12 حرفًا فأكثر) |
 | `STUDENT_ADMIN_KEY` | رمز إدارة قسم الطلاب والزيارات (8 أحرف فأكثر) |
-| `ATTENDANCE_ACCESS_KEY` | رمز دخول نظام حضور وغياب الطلبة (اختياري؛ يقبل `STUDENT_ADMIN_KEY` أو `SUBJECT_ADMIN_KEY` إن لم يُضبط) |
 | `PM_SOURCE_SPREADSHEET_ID` | معرّف ملف جدول ملتقى أولياء الأمور (لمشروع `parent-meeting/Code.gs`) |
 
 يمكن أيضًا استدعاء الدالة `configureSpreadsheetIds(mainId, studentsId)` مرة واحدة من محرر Apps Script لحفظ معرّفي الجداول تلقائيًا.
