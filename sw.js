@@ -1,5 +1,5 @@
 /* SAAD: cache public assets only. */
-const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261204r5';
+const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261204r6';
 function cachePolicy(path,search=''){
  if(['','index.html','teacher-timetable/teachers.html','teacher-timetable/students.html'].includes(path)&&!search)return 'network';
  if(/^teacher-timetable\/assets\/timetable-[0-9-]+\.json$/.test(path))return 'network';
@@ -10,6 +10,7 @@ if(typeof module!=='undefined')module.exports={cachePolicy};
 if(typeof self!=='undefined'&&self.addEventListener){
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE_NAME).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('push',e=>{e.waitUntil((async()=>{let p;try{p=e.data.json()}catch{return}if(!p||typeof p.title!=='string'||typeof p.tag!=='string'||p.title.length>100)return;await self.registration.showNotification(p.title,{body:String(p.body||'').slice(0,300),tag:p.tag,renotify:false,icon:new URL('pwa/icon-192.png',self.registration.scope).href,data:{url:'teacher-timetable/now.html'}})})())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL('teacher-timetable/now.html',self.registration.scope).href;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const client=list.find(c=>c.url===url);return client?client.focus():self.clients.openWindow(url)}));});
 self.addEventListener('fetch',e=>{
  const r=e.request,scope=new URL(self.registration.scope),u=new URL(r.url);

@@ -1,4 +1,4 @@
-/* Personal lesson alerts — local, never impersonates a push subscription. */
+/* Personal lesson alerts — Web Push subscription management. */
 (function(root){
 'use strict';
 const KEY='saad-personal-alerts-v1';
@@ -12,50 +12,64 @@ function dueEvents({date,time,teacher,schedule,bells,from,to,start=true,end=true
 }
 if(typeof module!=='undefined')module.exports={dueEvents};
 if(!root.document)return;
-const d=root.document,$=id=>d.getElementById(id);
-let prefs={teacher:'',enabled:false,start:true,end:true},registration=null,busy=false;
-try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');prefs={...prefs,...v}}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));return true}catch{return false}}
-function render(){
- $('pinnedTeacher').textContent=prefs.teacher?'المعلم المثبت: '+(root.SAAD_TIMETABLE?.names?.[prefs.teacher]||prefs.teacher):'لم يُثبّت معلم بعد';
- $('alertStart').checked=prefs.start;$('alertEnd').checked=prefs.end;
- $('toggleAlerts').textContent=prefs.enabled?'إيقاف الإشعارات':'تفعيل إشعارات الحصص';
- $('unpinTeacher').disabled=!prefs.teacher;
-}
+const d=root.document,$=id=>d.getElementById(id),API='https://saad-notifications.omk456456.workers.dev';
+let prefs={teacher:'',enabled:false,start:true,end:true,push:false},busy=false,registration=null;
+try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+function save(){localStorage.setItem(KEY,JSON.stringify(prefs))}
 function status(s){$('alertStatus').textContent=s}
-async function reg(){if(!('serviceWorker'in navigator))throw Error('المتصفح لا يدعم الخدمة');return registration||(registration=await navigator.serviceWorker.register('../sw.js',{scope:'../'}))}
-function pin(teacher){prefs.teacher=teacher;prefs.enabled=false;save();render();status('تم تثبيت المعلم على هذا الجهاز. فعّل الإشعارات عند الرغبة.');}
-async function tick({date,time,schedule,closed=false}){
- if(busy||!prefs.enabled||!prefs.teacher||root.Notification?.permission!=='granted')return;
- const bells=root.SaadSchoolTimes;
- const events=dueEvents({date,time,teacher:prefs.teacher,schedule,bells:bells.periods,from:bells.from,to:bells.to,start:prefs.start,end:prefs.end,closed});
- if(!events.length)return;busy=true;
- try{
-  const worker=await reg();
-  for(const e of events){
-   const tag='saad-'+date+'-'+prefs.teacher+'-'+e.slot+'-'+e.kind;
-   let seen;try{seen=JSON.parse(localStorage.getItem(KEY+'-seen')||'{}')}catch{seen={}}
-   if(seen[tag])continue;
-   const subject=root.SaadSubjects?.lookup(prefs.teacher,e.group)||'';
-   await worker.showNotification((e.kind==='start'?'بدأت':'انتهت')+' الحصة '+e.slot,{body:[subject,e.group.split('/').reverse().join('/'),e.at].filter(Boolean).join(' · '),icon:'../pwa/icon-192.png',tag,renotify:false,data:{url:'teacher-timetable/now.html'}});
-   seen[tag]=date;for(const k of Object.keys(seen))if(seen[k]!==date)delete seen[k];try{localStorage.setItem(KEY+'-seen',JSON.stringify(seen))}catch{}
-  }
- }catch(e){status('تعذر إظهار الإشعار: '+e.message)}finally{busy=false}
+function render(){
+ $('pinnedTeacher').textContent=prefs.teacher?'المعلم المثبت: '+prefs.teacher:'لم يُثبّت معلم بعد';
+ $('alertStart').checked=prefs.start;$('alertEnd').checked=prefs.end;
+ $('toggleAlerts').textContent=prefs.enabled&&prefs.push?'إيقاف الإشعارات':'تفعيل إشعارات الحصص';
+ $('unpinTeacher').disabled=busy||!prefs.teacher;
+ for(const id of ['pinTeacher','toggleAlerts','alertStart','alertEnd'])$(id).disabled=busy;
 }
-root.SaadAlerts={get teacher(){return prefs.teacher},tick};
+function random(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
+async function api(path,body){
+ const res=await fetch(API+path,{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+ const data=await res.json();if(!res.ok||data.error)throw Error(data.error||'تعذر الاتصال بالخادم');return data;
+}
+async function reg(){
+ if(!('serviceWorker' in navigator)||!('PushManager' in root))throw Error('المتصفح لا يدعم Web Push. على iPhone وiPad افتح التطبيق المثبت.');
+ if(!registration){await navigator.serviceWorker.register('../sw.js',{scope:'../'});registration=await navigator.serviceWorker.ready}
+ return registration;
+}
+async function subscribe(){
+ const worker=await reg(),{key}=await api('/key');
+ const publicKey=decode(key);if(publicKey.length!==65||publicKey[0]!==4)throw Error('مفتاح الخادم العام غير صالح');
+ if(!prefs.id||!prefs.token){prefs.id=random();prefs.token=random();save()}
+ let sub=await worker.pushManager.getSubscription();
+ if(sub&&sub.options.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join()!==Array.from(publicKey).join()){await sub.unsubscribe();sub=null}
+ if(!sub)sub=await worker.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey});
+ await api('/subscribe',{id:prefs.id,token:prefs.token,teacher:prefs.teacher,start:prefs.start,end:prefs.end,subscription:sub.toJSON()});
+ prefs.enabled=true;prefs.push=true;save();status('تم تسجيل الجهاز للإشعارات الخلفية. تصل إشعارات الحصص في أيام الدوام المعتمدة، حسب دعم الجهاز والاتصال.');
+}
+async function stop(){
+ const worker=await reg(),sub=await worker.pushManager.getSubscription();
+ if(sub&&!await sub.unsubscribe())throw Error('تعذر إلغاء اشتراك المتصفح');
+ prefs.enabled=false;prefs.push=false;save();
+ if(prefs.id&&prefs.token){try{await api('/unsubscribe',{id:prefs.id,token:prefs.token})}catch{status('أوقف اشتراك الجهاز؛ تعذر تنظيف السجل في الخادم.');return}}
+ status('أوقفت الإشعارات.');
+}
+async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){status('تعذر إكمال العملية: '+e.message)}finally{busy=false;render()}}
+root.SaadAlerts={get teacher(){return prefs.teacher},tick(){}};
 d.addEventListener('DOMContentLoaded',()=>{
- const teachers=root.SAAD_TIMETABLE?.teachers||{};
- if(!teachers[prefs.teacher]){prefs.teacher='';prefs.enabled=false;save()}
- if(!root.Notification||root.Notification.permission!=='granted'){prefs.enabled=false;save()}
- render();reg().catch(()=>{});
- $('pinTeacher').addEventListener('click',()=>{if($('mode').value!=='teacher')return status('اختر عرض معلم أولًا.');pin($('who').value)});
- $('unpinTeacher').addEventListener('click',()=>{prefs.teacher='';prefs.enabled=false;save();render();status('أُلغي تثبيت المعلم والإشعارات.')});
- for(const [id,k] of [['alertStart','start'],['alertEnd','end']])$(id).addEventListener('change',()=>{prefs[k]=$(id).checked;save()});
- $('toggleAlerts').addEventListener('click',async()=>{
-  if(prefs.enabled){prefs.enabled=false;save();render();status('أوقفت الإشعارات.');return}
-  if(!prefs.teacher)return status('ثبّت اسم المعلم أولًا.');
-  if(!root.Notification)return status('هذا المتصفح لا يدعم الإشعارات. على iPhone وiPad افتح التطبيق المثبت.');
-  try{const permission=await root.Notification.requestPermission();if(permission!=='granted')return status('لم يُمنح إذن الإشعارات. راجع إعدادات المتصفح.');await reg();prefs.enabled=true;save();render();status('الإشعارات المحلية مفعلة أثناء تشغيل الصفحة؛ لا تعمل عند إغلاق التطبيق.');}catch(e){status('تعذر التفعيل: '+e.message)}
- });
+ if(!root.SAAD_TIMETABLE?.teachers?.[prefs.teacher]){prefs.teacher='';prefs.enabled=false;prefs.push=false;try{save()}catch{}}
+ if(!prefs.push){prefs.enabled=false;try{save()}catch{}}
+ render();
+ status(prefs.enabled?'الاشتراك الخلفي مسجل على هذا الجهاز.':'ثبّت اسم المعلم ثم فعّل الإشعارات الخلفية.');
+ if(prefs.enabled)reg().then(async worker=>{if(!await worker.pushManager.getSubscription()||root.Notification?.permission!=='granted'){prefs.enabled=false;prefs.push=false;save();render();status('أعد تفعيل الإشعارات.')}}).catch(()=>status('تعذر التحقق من الاشتراك؛ راجع اتصالك.'));
+ $('pinTeacher').addEventListener('click',()=>run(async()=>{if($('mode').value!=='teacher')return status('اختر عرض معلم أولًا.');const name=$('who').value;if(name===prefs.teacher)return status('هذا المعلم مثبت بالفعل.');if(prefs.push)await stop();prefs.teacher=name;prefs.enabled=false;save();status('تم تثبيت المعلم. فعّل الإشعارات عند الرغبة.')}));
+ $('unpinTeacher').addEventListener('click',()=>run(async()=>{if(prefs.push)await stop();prefs.teacher='';prefs.enabled=false;save();status('أُلغي تثبيت المعلم والإشعارات.')}));
+ for(const [id,k] of [['alertStart','start'],['alertEnd','end']])$(id).addEventListener('change',()=>run(async()=>{const old=prefs[k];prefs[k]=$(id).checked;try{if(prefs.enabled)await subscribe();else save()}catch(e){prefs[k]=old;throw e}}));
+ $('toggleAlerts').addEventListener('click',()=>run(async()=>{
+ if(prefs.enabled&&prefs.push)return stop();
+ if(!prefs.teacher)return status('ثبّت اسم المعلم أولًا.');
+ if(!prefs.start&&!prefs.end)return status('اختر بداية الحصة أو نهايتها.');
+ if(!root.Notification)return status('هذا المتصفح لا يدعم الإشعارات. على iPhone وiPad افتح التطبيق المثبت.');
+ const permission=await root.Notification.requestPermission();if(permission!=='granted')return status('لم يُمنح إذن الإشعارات. راجع إعدادات المتصفح.');
+ await subscribe();
+ }));
 });
 })(typeof window==='undefined'?globalThis:window);
