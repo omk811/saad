@@ -20,7 +20,7 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 @media(max-width:500px){.school-clock{padding:18px 12px}.school-clock .clock{font-size:clamp(2.75rem,13vw,4rem)}.day-lesson .day-times{grid-column:2;gap:28px}.day-times bdi{font-size:1.25rem}.recess-row{display:block}.recess-row .day-times{margin-top:10px;gap:28px}.lesson-times bdi{font-size:1.65rem}}
 @media print{.school-clock{display:none!important}.lesson-times bdi,.day-times bdi{font-size:11pt}.day-lesson .day-times{grid-column:auto;gap:12px}.day-times>span>span{font-size:8pt}.recess-row{break-inside:avoid;display:flex;padding:8px;margin:4px 0}.recess-row>strong{font-size:11pt}.lesson-times{margin-top:8px}}
 </style>
-<script src="assets/school-times.js?v=20261204"></script><script src="assets/config.js?v=20261204"></script><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../pwa/icon-180.png"><script src="assets/lesson-alerts.js?v=20261204r5" defer></script><style>.personal-alerts{margin:14px 0;padding:16px;border:1px solid #cbdcd6;border-radius:14px;background:#fff}.personal-alerts h2{font-size:1.05rem;margin:0 0 8px}.personal-alerts .alert-options{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.personal-alerts label{display:inline-flex;align-items:center;gap:6px}.personal-alerts input{width:20px;height:20px}.personal-alerts button{min-height:44px;margin:4px}.personal-alerts p{font-size:.85rem}@media print{.personal-alerts{display:none!important}}</style></head>
+<script src="assets/school-times.js?v=20261204"></script><script src="assets/config.js?v=20261204"></script><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../pwa/icon-180.png"><script src="assets/lesson-alerts.js?v=20261204r6" defer></script><style>.personal-alerts{margin:14px 0;padding:16px;border:1px solid #cbdcd6;border-radius:14px;background:#fff}.personal-alerts h2{font-size:1.05rem;margin:0 0 8px}.personal-alerts .alert-options{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.personal-alerts label{display:inline-flex;align-items:center;gap:6px}.personal-alerts input{width:20px;height:20px}.personal-alerts button{min-height:44px;margin:4px}.personal-alerts p{font-size:.85rem}@media print{.personal-alerts{display:none!important}}</style></head>
 <body>
 <header><div><a href="teachers.html">العودة إلى قسم المعلمين</a><h1>يومي الدراسي</h1><p>مدرسة سعد بن معاذ للتعليم الأساسي</p></div></header>
 <main>
@@ -36,7 +36,7 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 <label><span id="whoLabel">المعلم</span><select id="who"></select></label>
 </div>
 
-<div class="personal-alerts no-print"><h2>مساعدي الدراسي · إشعارات الحصص</h2><p id="pinnedTeacher"></p><button type="button" id="pinTeacher">تعيين معلمي</button><button type="button" id="unpinTeacher">إلغاء التثبيت</button><div class="alert-options"><label><input type="checkbox" id="alertStart" checked> بداية الحصة</label><label><input type="checkbox" id="alertEnd" checked> نهاية الحصة</label></div><button type="button" id="toggleAlerts">تفعيل إشعارات الحصص</button><p id="alertStatus" role="status">إشعارات محلية أثناء تشغيل الصفحة فقط، وفق الجدول المعتاد. لا تشمل الإجازات غير المسجلة.</p></div><details><summary>جرّب يومًا ووقتًا</summary><div class="simulation">
+<div class="personal-alerts no-print"><h2>مساعدي الدراسي · إشعارات الحصص</h2><p id="pinnedTeacher"></p><button type="button" id="pinTeacher">تعيين معلمي</button><button type="button" id="unpinTeacher">إلغاء التثبيت</button><div class="alert-options"><label><input type="checkbox" id="alertStart" checked> بداية الحصة</label><label><input type="checkbox" id="alertEnd" checked> نهاية الحصة</label></div><button type="button" id="toggleAlerts">تفعيل إشعارات الحصص</button><p id="alertStatus" role="status">إشعارات خلفية شخصية في أيام الدوام المعتمدة، بعد السماح للمتصفح.</p></div><details><summary>جرّب يومًا ووقتًا</summary><div class="simulation">
 <label>التاريخ<input id="demoDate" type="date" min="2026-11-01" max="2027-03-25" required></label>
 <label>الوقت<input id="demoTime" type="time" step="1" required></label>
 </div><div class="demo-actions"><button id="preview" type="button">عرض الوقت التجريبي</button><button id="live" type="button" aria-pressed="true">الوقت الحالي</button></div>
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if($('schoolClock').dataset.state!==phase.state)$('schoolClock').dataset.state=phase.state;
   if($('clockStatus').textContent!==phase.label)$('clockStatus').textContent=phase.label;
   $('currentCard').dataset.state=phase.state;
-  if(!simulated)window.SaadAlerts?.tick({date:when.date,time:when.time,schedule:scheduleWithSwaps(teachers,day,changes)});
+
   const signature=JSON.stringify([when.date,when.time.slice(0,5),Boolean(simulated),mode.value,who.value,changes,subjectRevision]);
   if(signature===displaySignature)return;
   displaySignature=signature;
