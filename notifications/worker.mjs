@@ -47,6 +47,16 @@ export default {
  const h=await hash(b.token);const old=await env.DB.prepare('SELECT token_hash FROM subscriptions WHERE id=?').bind(b.id).first();
  if(old&&old.token_hash!==h)return reply({error:'Forbidden'},403);
  if(path==='/unsubscribe'){await env.DB.prepare('DELETE FROM subscriptions WHERE id=? AND token_hash=?').bind(b.id,h).run();return reply({ok:true})}
+ if(path==='/test'){
+ const device=await env.DB.prepare('SELECT * FROM subscriptions WHERE id=? AND token_hash=?').bind(b.id,h).first();
+ if(!device)return reply({error:'Device not registered'},404);
+ const now=Date.now(),gate='test-'+await hash(b.id);
+ const claim=await env.DB.prepare('INSERT INTO deliveries(id,created) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET created=excluded.created WHERE deliveries.created<=?').bind(gate,now,now-60000).run();
+ if(!claim.meta.changes)return reply({error:'انتظر دقيقة قبل إعادة الاختبار'},429);
+ const payload=JSON.stringify({title:'إشعار تجريبي · بوابة سعد',body:'تم اختبار إشعارات جهاز '+device.teacher+' بنجاح. هذا ليس موعد حصة.',tag:'test-'+crypto.randomUUID(),teacher:device.teacher});
+ try{await webpush.sendNotification({endpoint:device.endpoint,keys:{p256dh:device.p256dh,auth:device.auth}},payload,{TTL:120,timeout:8000,vapidDetails:{subject:env.VAPID_SUBJECT,publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY}});return reply({ok:true,accepted:true})}
+ catch(err){if([404,410].includes(err.statusCode)){await env.DB.prepare('DELETE FROM subscriptions WHERE id=? AND token_hash=?').bind(b.id,h).run();return reply({error:'انتهى الاشتراك. أعد تفعيل الإشعارات.'},410)}return reply({error:'تعذر إرسال الاختبار إلى خدمة الإشعارات ('+(Number(err.statusCode)||'transport')+')'},502)}
+ }
  if(path!=='/subscribe')return reply({error:'Not found'},404);
  const s=b.subscription;
  if(!Object.hasOwn(timetable.teachers,b.teacher)||!s||!allowedEndpoint(s.endpoint)||!keyValid(s.keys?.p256dh,87)||!keyValid(s.keys?.auth,22))return reply({error:'Invalid subscription'},400);
