@@ -422,11 +422,19 @@ function attendanceRows_(date, group) {
   }] : []);
 }
 
-function attendanceBootstrap() {
+function verifyAttendancePin_(pin) {
+  const configured=String(PropertiesService.getScriptProperties().getProperty('ATTENDANCE_PIN')||'');
+  if(!/^\d{4}$/.test(configured))throw Error('يلزم إعداد رمز الحضور من أربعة أرقام لدى الإدارة.');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{verifySecretKeys_([{name:'ATTENDANCE_PIN',min:4}],pin,'attendance','رمز الحضور غير صحيح');}finally{lock.releaseLock();}
+}
+function attendanceBootstrap(pin) {
+  verifyAttendancePin_(pin);
   return serverNow();
 }
 
-function attendanceOpen(grade, section) {
+function attendanceOpen(grade, section, pin) {
+  verifyAttendancePin_(pin);
   const today = serverNow();
   const group = attendanceClass_(grade,section);
   const schedule = attendanceSchedule_(today.day,group,today.date);
@@ -440,7 +448,8 @@ function attendanceOpen(grade, section) {
   return {today, schedule, roster:roster.map(s => s.name), rosterVersion:attendanceRosterVersion_(roster), records};
 }
 
-function attendanceSave(d) {
+function attendanceSave(d,pin) {
+  verifyAttendancePin_(pin);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -478,7 +487,8 @@ function attendanceSave(d) {
   }
 }
 
-function attendanceApprove(d) {
+function attendanceApprove(d,pin) {
+  verifyAttendancePin_(pin);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -501,7 +511,8 @@ function attendanceApprove(d) {
   }
 }
 
-function attendanceReport(date, selectedPeriod) {
+function attendanceReport(date, selectedPeriod, pin) {
+  verifyAttendancePin_(pin);
   const today = serverNow();
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today.date) throw Error('اختر تاريخًا صحيحًا.');
   const calendarDate = new Date(date+'T12:00:00Z');
