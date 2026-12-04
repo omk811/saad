@@ -2,9 +2,13 @@ name = "saad-notifications"
 main = "worker.mjs"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
+keep_vars = true
 [triggers]
 crons = ["* * * * *"]
 [vars]
 PORTAL_ORIGIN = "https://omk811.github.io"
 VAPID_SUBJECT = "https://omk811.github.io/saad/"
-# Add D1 binding DB in dashboard after creating database.
+[[d1_databases]]
+binding = "DB"
+database_name = "saad-push-db"
+database_id = "e087e907-1ec7-4739-a352-ddecc063ee6c"
