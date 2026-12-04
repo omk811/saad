@@ -1,9 +1,9 @@
 /* SAAD: cache public assets only. */
-const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261204';
+const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261204r2';
 function cachePolicy(path,search=''){
  if(['','index.html','teacher-timetable/teachers.html','teacher-timetable/students.html'].includes(path)&&!search)return 'network';
  if(/^teacher-timetable\/assets\/timetable-[0-9-]+\.json$/.test(path))return 'network';
- if(/^(?:teacher-timetable\/assets\/(?:portal|theme|site|school-times|config|dashboard)\.(?:js|css)|teacher-timetable\/assets\/fonts\/[\w-]+\.woff2|pwa\/(?:install\.js|icon-\d+\.png)|manifest\.webmanifest)$/.test(path))return 'asset';
+ if(/^(?:teacher-timetable\/assets\/(?:portal|theme|site|school-times|config|dashboard|release)\.(?:js|css)|teacher-timetable\/assets\/fonts\/[\w-]+\.woff2|pwa\/(?:install\.js|icon-\d+\.png)|manifest\.webmanifest)$/.test(path))return 'asset';
  return 'none';
 }
 if(typeof module!=='undefined')module.exports={cachePolicy};
@@ -17,7 +17,7 @@ self.addEventListener('fetch',e=>{
  if(policy==='none')return;
  e.respondWith((async()=>{
  const c=await caches.open(CACHE_NAME);
- if(policy==='asset'){const hit=await c.match(r);if(hit)return hit}
+ if(policy==='asset'&&u.search){const hit=await c.match(r);if(hit)return hit}
  try{const response=await fetch(r);if(response.ok&&!/no-store|private/i.test(response.headers.get('Cache-Control')||''))await c.put(r,response.clone()).catch(()=>{});return response}
  catch(err){const hit=await c.match(r);if(hit)return hit;return new Response('تعذر الاتصال. يرجى إعادة المحاولة عند توفر الإنترنت.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
  })());
