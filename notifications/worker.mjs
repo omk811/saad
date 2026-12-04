@@ -1,7 +1,7 @@
 import webpush from 'web-push';
 import timetable from '../teacher-timetable/assets/timetable-2026-11-29.json';
 const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const bells=[['07:35','08:15'],['08:20','09:00'],['09:05','09:45'],['09:50','10:30'],['10:55','11:35'],['11:40','12:20'],['12:25','13:05'],['13:10','13:50']];
+import {isSchoolDay,bellsFor} from './calendar.mjs';
 const origin='https://omk811.github.io';
 const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 const reply=(data,status=200)=>Response.json(data,{status,headers:cors});
@@ -12,11 +12,12 @@ function clock(ms){const d=new Date(ms+4*3600000);return {date:d.toISOString().s
 async function dispatch(env,ms){
  if(!env.DB||!env.VAPID_PUBLIC_KEY||!env.VAPID_PRIVATE_KEY)return;
  const {date,time,day}=clock(ms);
- if(date<'2026-11-01'||date>'2027-03-25'||day==='الجمعة'||day==='السبت')return;
+ if(!isSchoolDay(date))return;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS school_day_overrides (date TEXT PRIMARY KEY, closed INTEGER NOT NULL DEFAULT 0, bells TEXT)').run();
+ const override=await env.DB.prepare('SELECT closed,bells FROM school_day_overrides WHERE date=?').bind(date).first();
+ const bells=bellsFor(date,override);
  const events=bells.flatMap(([a,b],i)=>time===a?[{slot:i,kind:'start'}]:time===b?[{slot:i,kind:'end'}]:[]);
  if(!events.length)return;
- // Explicit school-day allowlist: no notices on unconfirmed dates.
- if(!await env.DB.prepare('SELECT date FROM school_days WHERE date=?').bind(date).first())return;
  const url=new URL('https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec');
  url.searchParams.set('action','schoolChangesPublic');url.searchParams.set('date',date);
  const response=await fetch(url,{signal:AbortSignal.timeout(8000)});const changes=await response.json();
