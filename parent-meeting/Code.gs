@@ -2,20 +2,26 @@
  * Apps Script مستقل. اربطه بالجدول الأصلي ثم انشره كتطبيق ويب.
  * لا تنشر مفاتيح المعلمين أو رموز التحقق في GitHub.
  */
-const PM={SOURCE:'1bv2nIKMcu9-I5_dAC7q8-dfcZlCj38fqJbMvyv1An2g',DATE:'2026-12-03',TZ:'Asia/Muscat',FAMILIES:'الملتقى - تحقق الأسر',VISITS:'الملتقى - الحضور',REPORTS:'الملتقى - تقارير المواد'};
+const PM={DATE:'2026-12-03',TZ:'Asia/Muscat',FAMILIES:'الملتقى - تحقق الأسر',VISITS:'الملتقى - الحضور',REPORTS:'الملتقى - تقارير المواد'};
+function pmSourceId_(){
+ const props=PropertiesService.getScriptProperties();
+ const id=String(props.getProperty('PM_SOURCE_SPREADSHEET_ID')||props.getProperty('STUDENTS_PRIVATE_SPREADSHEET_ID')||'').trim();
+ if(!id)throw Error('يلزم إعداد PM_SOURCE_SPREADSHEET_ID في خصائص السكريبت.');
+ return id;
+}
 const HEADERS={
  [PM.FAMILIES]:['رقم الهاتف','اسم ولي الأمر','بصمة رمز التحقق','الأرقام المدرسية المصرح بها','مفعل'],
  [PM.VISITS]:['وقت التسجيل','تاريخ الملتقى','رقم الهاتف','اسم ولي الأمر','الأرقام المدرسية'],
  [PM.REPORTS]:['الرقم المدرسي','المادة','اسم المعلم','المستوى','أدوات التقويم','نقاط القوة','جوانب التحسين','التوصيات','آخر تحديث']
 };
 function setupParentMeeting(){
- const ss=SpreadsheetApp.openById(PM.SOURCE);
+ const ss=SpreadsheetApp.openById(pmSourceId_());
  Object.entries(HEADERS).forEach(([name,heads])=>{let sh=ss.getSheetByName(name)||ss.insertSheet(name);if(sh.getLastRow()===0){sh.appendRow(heads);sh.setFrozenRows(1)}});
  return 'تم تجهيز التبويبات دون تغيير بيانات الطلاب أو الزيارات الأصلية';
 }
 function doGet(){return ContentService.createTextOutput(JSON.stringify({ok:true,service:'parent-meeting',ready:true})).setMimeType(ContentService.MimeType.JSON)}
 function doPost(e){let out;try{const p=JSON.parse(e.postData.contents||'{}');const action=String(p.action||'');if(!['family','report','checkin','teacherSave','adminSummary'].includes(action))throw Error('طلب غير معروف');out=({family:family,report:report,checkin:checkin,teacherSave:teacherSave,adminSummary:adminSummary})[action](p)}catch(err){out={ok:false,error:String(err.message||'تعذر تنفيذ الطلب')}}return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON)}
-function ss(){return SpreadsheetApp.openById(PM.SOURCE)}
+function ss(){return SpreadsheetApp.openById(pmSourceId_())}
 function rows(name){const sh=ss().getSheetByName(name);if(!sh)throw Error('يلزم تشغيل setupParentMeeting أولًا');return sh.getDataRange().getDisplayValues().slice(1).filter(r=>r.some(Boolean))}
 function normPhone(v){let s=String(v||'').replace(/[^0-9]/g,'');if(s.startsWith('968')&&s.length===11)s=s.slice(3);if(!/^\d{8}$/.test(s))throw Error('رقم هاتف غير صالح');return s}
 function digest(v){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(v),Utilities.Charset.UTF_8).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('')}

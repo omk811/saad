@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid
  .daily-meta{display:none!important}.screen-title{display:none}
 }
 </style>
-<link rel="stylesheet" href="teacher-timetable/assets/refresh.css?v=20261024-1"><style>
+<link rel="stylesheet" href="teacher-timetable/assets/refresh.css?v=20261204"><style>
 body.reserve-locked main.app{display:none!important}
 #reserveGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:#eef3f8;direction:rtl}
 #reserveGate[hidden]{display:none!important}#reserveGate .gate-card{width:min(100%,430px);padding:28px;background:white;border:1px solid #dce5ec;border-radius:18px;box-shadow:0 12px 42px #1833481a;text-align:right}
@@ -61,7 +61,7 @@ body.reserve-locked main.app{display:none!important}
 
  .print-head{display:block!important}
 }
-</style><link rel="stylesheet" href="teacher-timetable/assets/theme.css?v=20261117">
+</style><link rel="stylesheet" href="teacher-timetable/assets/theme.css?v=20261204">
 <style id="reserve-print-options">
 #daily tr.absent-group-start td{border-top:2px solid #617d79!important}
 
@@ -95,7 +95,7 @@ body.reserve-locked main.app{display:none!important}
  #daily th:nth-child(2),#daily td:nth-child(2),#daily th:nth-child(5),#daily td:nth-child(5){print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 </style>
-</head>
+<script src="teacher-timetable/assets/config.js?v=20261204"></script></head>
 <body class="reserve-locked"><div id="reserveGate" role="dialog" aria-modal="true" aria-label="دخول إدارة حصص الاحتياط"><form id="reserveLoginForm" class="gate-card"><h2>إدارة حصص الاحتياط</h2><p>هذه الصفحة مخصصة للمسؤولين. أدخل <strong>رمز الإدارة نفسه المستخدم في إدارة مواد المعلمين</strong>.</p><label for="reserveAdminPassword">رمز الإدارة</label><input type="password" id="reserveAdminPassword" autocomplete="current-password" required><button id="reserveLoginButton" type="submit">دخول آمن</button><div id="reserveLoginError" class="gate-error" role="alert"></div></form></div><main class="app">
 <section class="hero"><span class="brand-label">مدرسة سعد بن معاذ · إدارة اليوم الدراسي</span><h1>نظام توزيع حصص الاحتياط</h1><p>خطّط للاحتياط، راجع التكليفات، واعتمد جدول اليوم من مكان واحد.</p><nav class="hero-nav" aria-label="خدمات المدرسة"><a href="teacher-timetable/index.html">البوابة المدرسية ↗</a><a href="teacher-timetable/emergency.html">خطة الطوارئ ↗</a><a href="teacher-timetable/weekly.html">جداول المعلمين ↗</a></nav></section><div class="summary-strip no-print" aria-label="ملخص جدول اليوم"><div class="summary-item"><strong data-summary>0</strong><span>حصص الغياب</span></div><div class="summary-item"><strong data-summary>0</strong><span>حصص أُسندت</span></div><div class="summary-item"><strong data-summary>0</strong><span>بانتظار الإسناد</span></div></div>
 <nav class="tabs no-print">
@@ -143,7 +143,7 @@ body.reserve-locked main.app{display:none!important}
 </dialog>
 
 <script>
-const API_URL='https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
+const API_URL=(window.SaadConfig&&window.SaadConfig.API_URL)||'https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
 let reserveAdminKey=sessionStorage.getItem('saad-reserve-admin-session')||'';
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
 const MASTER_TEACHERS=[{"name":"خليل اسلامية","base":10,"extra":7,"eligible":true},{"name":"سرحان الريسي","base":20,"extra":0,"eligible":true},{"name":"احمد الخزيمي","base":25,"extra":0,"eligible":false},{"name":"أحمد البلوشي","base":20,"extra":0,"eligible":true},{"name":"ياسر الذهلي","base":25,"extra":0,"eligible":false},{"name":"سعيد العبري","base":20,"extra":0,"eligible":true},{"name":"خليفة قناص","base":12,"extra":7,"eligible":true},{"name":"سالم المعمري","base":12,"extra":5,"eligible":true},{"name":"احمد الشرقي","base":18,"extra":0,"eligible":true},{"name":"محمد سليمان","base":19,"extra":0,"eligible":true},{"name":"ناصر الخزيمي","base":18,"extra":0,"eligible":true},{"name":"علي المعمري","base":14,"extra":3,"eligible":true},{"name":"مصعب العوضي","base":21,"extra":0,"eligible":true},{"name":"خليل عربي","base":21,"extra":0,"eligible":false},{"name":"جمعه البلوشي","base":21,"extra":0,"eligible":true},{"name":"سعيد الحضرمي","base":12,"extra":7,"eligible":true},{"name":"احمد الكعبي","base":24,"extra":0,"eligible":true},{"name":"حمد السعدي","base":24,"extra":0,"eligible":true},{"name":"محمد ابراهيم","base":24,"extra":0,"eligible":true},{"name":"طارق المزروعي","base":18,"extra":0,"eligible":true},{"name":"محمد الخزيمي","base":18,"extra":0,"eligible":true},{"name":"فيصل القمشوعي","base":24,"extra":0,"eligible":true},{"name":"اسماعيل البلوشي","base":7,"extra":7,"eligible":true},{"name":"خميس المزروعي","base":14,"extra":5,"eligible":true},{"name":"محمد المعمري","base":21,"extra":0,"eligible":true},{"name":"مصطفى","base":21,"extra":0,"eligible":true},{"name":"راشد المزروعي","base":21,"extra":0,"eligible":false},{"name":"خليفة شلتوت","base":21,"extra":0,"eligible":true},{"name":"عبدالرحيم طلعت","base":21,"extra":0,"eligible":true},{"name":"محمود","base":21,"extra":0,"eligible":true},{"name":"كريم سعيد","base":21,"extra":0,"eligible":true},{"name":"علي السعدي","base":20,"extra":0,"eligible":true},{"name":"علي العبري","base":15,"extra":3,"eligible":true},{"name":"خليفة حمدان","base":16,"extra":0,"eligible":true},{"name":"راشد الكعبي","base":15,"extra":0,"eligible":true},{"name":"يونس الكعبي","base":18,"extra":0,"eligible":true},{"name":"عبدالله المعمري","base":18,"extra":0,"eligible":true},{"name":"وليد الريسي","base":18,"extra":3,"eligible":true},{"name":"خليفة سعيد","base":12,"extra":7,"eligible":true},{"name":"ابراهيم الهاشمي","base":20,"extra":0,"eligible":true},{"name":"ناصر بريك","base":16,"extra":0,"eligible":false},{"name":"علي ميران","base":16,"extra":0,"eligible":true},{"name":"سعيد المخمري","base":20,"extra":0,"eligible":false},{"name":"احمد مسعود","base":24,"extra":0,"eligible":true},{"name":"عبدالله الشرقي","base":16,"extra":0,"eligible":true},{"name":"جمعة المعمري","base":16,"extra":0,"eligible":true},{"name":"راشد المعمري","base":16,"extra":0,"eligible":true},{"name":"عبدالله المقبالي","base":11,"extra":0,"eligible":false},{"name":"علي المقبالي","base":13,"extra":0,"eligible":true},{"name":"خالد المقبالي","base":24,"extra":0,"eligible":true},{"name":"محمد الهنائي","base":24,"extra":0,"eligible":true},{"name":"عبدالله حسن","base":17,"extra":0,"eligible":false},{"name":"عمر البلوشي","base":7,"extra":0,"eligible":true},{"name":"عزام علي","base":4,"extra":0,"eligible":true},{"name":"محمد حمد","base":4,"extra":0,"eligible":true},{"name":"عبدالرحمن قاسم","base":4,"extra":0,"eligible":true},{"name":"أحمد العجمي","base":2,"extra":0,"eligible":true}];
@@ -477,4 +477,4 @@ applyReservePrintSettings(reservePrintSettings);
 async function unlockReserve(key){const err=document.getElementById('reserveLoginError'),btn=document.getElementById('reserveLoginButton');reserveAdminKey=key;btn.disabled=true;err.textContent='جارٍ التحقق...';try{await syncCloud();sessionStorage.setItem('saad-reserve-admin-session',key);document.body.classList.remove('reserve-locked');document.getElementById('reserveGate').hidden=true;err.textContent='';render();}catch(e){reserveAdminKey='';sessionStorage.removeItem('saad-reserve-admin-session');err.textContent=e.message||'تعذر التحقق من رمز الإدارة';}finally{btn.disabled=false;}}
 document.getElementById('reserveLoginForm').addEventListener('submit',e=>{e.preventDefault();unlockReserve(document.getElementById('reserveAdminPassword').value.trim())});
 if(reserveAdminKey)unlockReserve(reserveAdminKey);
-</script><script src="teacher-timetable/assets/refresh.js?v=20261024-1" defer></script></body></html>
+</script><script src="teacher-timetable/assets/refresh.js?v=20261204" defer></script></body></html>

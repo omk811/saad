@@ -1,7 +1,7 @@
 /* بيانات المواد العامة فقط — الأستاذ خليل البلوشي */
 'use strict';
 window.SaadSubjects = (() => {
-  const endpoint = 'https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
+  const endpoint = (window.SaadConfig && window.SaadConfig.API_URL) || 'https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
   const key = 'saad-subjects-v1';
   const timeKey = 'saad-subjects-updated-at';
   const maxAge = 5 * 60 * 1000;

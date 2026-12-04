@@ -4,18 +4,24 @@
 <meta charset="utf-8">
 <base target="_top">
 <style>
-:root{color-scheme:light;--ink:#123e45;--line:#cddeda;--accent:#146d62;--pad:clamp(16px,4vw,28px)}
-*{box-sizing:border-box}body{margin:0;background:#f1f7f5;color:var(--ink);font:100%/1.65 Tahoma,Arial,sans-serif}
-header,main,footer{width:min(900px,calc(100% - 24px));margin:16px auto}
-header,section{border:1px solid var(--line);border-radius:18px;padding:var(--pad);background:white}
-header{background:var(--ink);color:white}header a{color:white}h1{font-size:clamp(1.35rem,4vw,2rem);margin:.25em 0}h2{margin:0 0 12px}
+:root{color-scheme:light;--ink:#102c30;--muted:#526b6e;--line:#d4e2dd;--accent:#126356;--accent-2:#0d4940;--surface:#ffffff;--bg:#f3f7f5;--pad:clamp(16px,4vw,28px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.7 Tahoma,Arial,sans-serif}
+header,main,footer{width:min(920px,calc(100% - 24px));margin:16px auto}
+header,section{border:1px solid var(--line);border-radius:20px;padding:var(--pad);background:var(--surface);box-shadow:0 8px 24px #102c3008}
+header{background:linear-gradient(135deg,#0f4c45 0%,#166c5b 100%);color:white;border:0}header a{color:#d8f1e7;text-decoration:none;font-size:.9rem;font-weight:700}header a:hover{text-decoration:underline}h1{font-size:clamp(1.35rem,4vw,2rem);margin:.3em 0 .2em}h2{margin:0 0 12px;font-size:1.2rem}
+.header-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logout-btn{background:#ffffff1f;color:white;border:1px solid #ffffff38;min-height:38px;padding:6px 14px;border-radius:10px;font-size:.86rem;font-weight:700}
+.logout-btn:hover{background:#ffffff30}
 section+section{margin-top:16px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;align-items:end}
-label{display:block;font-weight:700}select,input,button{font:inherit;color:inherit}select,input[type=date],button{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#f8fcfa}select,input[type=date]{display:block;width:100%}
-button{cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}button:disabled{opacity:.55;cursor:default}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:12px}legend{font-weight:700}
-#roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px}
-.check{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 7px;background:#f1f7f5;border-radius:7px;font-weight:400}.check input{width:20px;height:20px;flex:none}
-.status{margin:.6rem 0 0;min-height:1.6em}.status.error{color:#992538}footer{text-align:center;font-size:.87rem}
+label{display:block;font-weight:700;font-size:.92rem}select,input,button{font:inherit;color:inherit}select,input[type=date],input[type=password],button{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#f8fcfa;transition:border-color .15s,box-shadow .15s,background .15s}select,input[type=date],input[type=password]{display:block;width:100%;margin-top:4px}
+select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #12635622;background:white}
+button{cursor:pointer;font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.primary:hover:not(:disabled){background:var(--accent-2)}button:disabled{opacity:.5;cursor:default}
+.gate-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.gate-row label{flex:1;min-width:220px}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}fieldset{border:1px solid var(--line);border-radius:14px;margin:16px 0 0;padding:14px;background:#fafdfb}legend{font-weight:700;padding:0 6px}
+#roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:#f1f7f5;border:1px solid transparent;border-radius:10px;font-weight:400;cursor:pointer}.check:hover{border-color:#b7d5cb}.check input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.status{margin:.65rem 0 0;min-height:1.6em;font-size:.92rem}.status.error{color:#a4283b;font-weight:700}footer{text-align:center;font-size:.86rem;color:var(--muted)}
 .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right}th,td{padding:8px;border:1px solid var(--line);vertical-align:top}th{background:#e9f4f0}.letterhead{display:none}
 #reportRows td:last-child{text-align:center}
 .absent-list{margin:0;padding:0 1.5em 0 0;min-width:210px;line-height:1.8}.absent-list li{padding:5px 4px;border-bottom:1px solid #d6e1dd;break-inside:avoid;overflow-wrap:normal;word-break:normal}.absent-list li:last-child{border-bottom:0}.absent-count{display:block;font-size:.85em;font-weight:700;margin-bottom:5px;color:#52655f}
@@ -24,8 +30,8 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
 [hidden]{display:none!important}
 @page{size:A4 portrait;margin:11mm}
 @media print{
- body{background:white;color:black;font-size:10pt}header,footer,#form,#reportControls{display:none!important}
- main,#archive{margin:0;padding:0;border:0;width:100%;max-width:none}#archive>h2{display:none}
+ body{background:white;color:black;font-size:10pt}header,footer,#authGate,#form,#reportControls{display:none!important}
+ main,#archive{margin:0;padding:0;border:0;width:100%;max-width:none;box-shadow:none}#archive>h2{display:none}
  #reportOutput .letterhead{display:grid;grid-template-columns:1fr 28mm 1fr;align-items:center;text-align:center;border-bottom:1pt solid #333;padding-bottom:3mm;gap:4mm}
  .letterhead img{width:17mm;height:auto}.table-wrap{overflow:visible}table{table-layout:fixed}th,td{border-color:#555;overflow-wrap:anywhere}
  th:nth-child(1){width:11%}th:nth-child(2),th:nth-child(3){width:8%}
@@ -39,8 +45,18 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
 </style>
 </head>
 <body>
-<header><a href="https://omk811.github.io/saad/">العودة إلى بوابة سعد</a><h1>حضور وغياب الطلبة</h1><div id="today" aria-live="polite">جارٍ تحديد تاريخ اليوم…</div></header>
+<header><div class="header-bar"><a href="https://omk811.github.io/saad/">← العودة إلى بوابة سعد</a><button type="button" id="logoutBtn" class="logout-btn" hidden>تسجيل خروج</button></div><h1>حضور وغياب الطلبة</h1><div id="today" aria-live="polite">جارٍ تحديد تاريخ اليوم…</div></header>
 <main>
+<section id="authGate" aria-labelledby="authTitle">
+<h2 id="authTitle">الدخول الآمن لنظام الحضور والغياب</h2>
+<p class="hint">حمايةً لبيانات الطلبة، يلزم إدخال رمز الحضور أو رمز الإدارة المعتمد قبل عرض قوائم الشعب أو تسجيل الغياب.</p>
+<form id="authForm" class="gate-row">
+<label>رمز الدخول المعتمد<input id="accessKeyInput" type="password" autocomplete="current-password" required placeholder="أدخل رمز الدخول"></label>
+<button type="submit" id="authSubmit" class="primary">دخول آمن</button>
+</form>
+<p class="status" id="authStatus" aria-live="polite"></p>
+</section>
+<div id="attendanceApp" hidden>
 <section id="form" aria-labelledby="formTitle">
 <h2 id="formTitle">تسجيل الحصة</h2>
 <div class="controls">
@@ -74,6 +90,7 @@ button{cursor:pointer}button.primary{background:var(--accent);color:white;border
 <div class="table-wrap"><table><thead><tr><th>الصف</th><th>الشعبة</th><th>الحصة</th><th>المعلم</th><th>الغائبون أو حالة التسجيل</th><th>اعتماد</th></tr></thead><tbody id="reportRows"></tbody></table></div>
 </div>
 </section>
+</div>
 </main>
 <footer>إعداد وتطوير: الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
 <script>
@@ -82,6 +99,7 @@ const el = id => document.getElementById(id);
 const grades = [['5','الخامس'],['6','السادس'],['7','السابع'],['8','الثامن']];
 const maxSections = {'5':6,'6':6,'7':7,'8':5};
 const digits = value => String(value).replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[n]);
+let accessKey = '';
 let groupData;
 let loading = false;
 let saving = false;
@@ -183,7 +201,7 @@ async function openGroup() {
   el('grade').disabled = el('section').disabled = el('reload').disabled = true;
   status('formStatus','جارٍ تحميل قوائم الشعبة والجدول…');
   try {
-    groupData = await call('attendanceOpen',grade,section);
+    groupData = await call('attendanceOpen',grade,section,accessKey);
     setToday(groupData.today);
     const periods = Object.keys(groupData.schedule.periods);
     options('period',periods.map(p => [p,'الحصة '+digits(p)]),'اختر الحصة');
@@ -210,6 +228,7 @@ async function save(allPresent) {
   status('formStatus','جارٍ حفظ التسجيل…');
   try {
     const record = await call('attendanceSave',{
+      adminKey:accessKey,
       date:groupData.today.date, grade:el('grade').value, section:el('section').value,
       period, teacher:el('teacher').value, absentIndexes:allPresent ? [] : checked,
       allPresent, rosterVersion:groupData.rosterVersion, revision:previous?.revision || ''
@@ -235,6 +254,7 @@ async function approve() {
   status('formStatus','جارٍ اعتماد الحصة…');
   try {
     const result = await call('attendanceApprove',{
+      adminKey:accessKey,
       date:groupData.today.date, grade:el('grade').value, section:el('section').value,
       period:record.period, revision:record.revision
     });
@@ -262,7 +282,7 @@ async function showReport() {
   status('reportStatus','جارٍ جلب التقرير…');
   try {
     const date = el('reportDate').value;
-    const data = await call('attendanceReport',date,el('reportPeriod').value);
+    const data = await call('attendanceReport',date,el('reportPeriod').value,accessKey);
     if (request !== reportRequest) return;
     const {records} = data;
     if (!records.length) {
@@ -360,10 +380,45 @@ function printReport() {
 el('print').addEventListener('click',printReport);
 options('grade',grades,'اختر الصف');
 options('reportPeriod',Array.from({length:8},(_,i) => [String(i+1),'الحصة '+digits(i+1)]),'جميع الحصص');
+el('authForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  const candidate = el('accessKeyInput').value;
+  if (!candidate) return;
+  el('authSubmit').disabled = true;
+  status('authStatus','جارٍ التحقق من رمز الدخول…');
+  try {
+    const res = await call('attendanceVerify',candidate);
+    accessKey = candidate;
+    el('accessKeyInput').value = '';
+    setToday(res.today);
+    el('authGate').hidden = true;
+    el('attendanceApp').hidden = false;
+    el('logoutBtn').hidden = false;
+    el('grade').disabled = el('report').disabled = false;
+    status('authStatus','');
+  } catch (error) {
+    status('authStatus',error.message || 'تعذّر التحقق من رمز الدخول.',true);
+  } finally {
+    el('authSubmit').disabled = false;
+  }
+});
+el('logoutBtn').addEventListener('click',() => {
+  accessKey = '';
+  groupData = undefined;
+  resetPeriod();
+  clearReport();
+  el('grade').value = '';
+  sections('grade','section','اختر الشعبة');
+  el('grade').disabled = el('report').disabled = true;
+  el('attendanceApp').hidden = true;
+  el('logoutBtn').hidden = true;
+  el('authGate').hidden = false;
+  status('formStatus','');
+  el('accessKeyInput').focus();
+});
 call('attendanceBootstrap').then(today => {
   setToday(today);
-  el('grade').disabled = el('report').disabled = false;
-}).catch(error => status('formStatus',error.message || 'تعذّر فتح سجل الحضور والغياب.',true));
+}).catch(error => status('authStatus',error.message || 'تعذّر فتح سجل الحضور والغياب.',true));
 </script>
 </body>
 </html>

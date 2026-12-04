@@ -1,10 +1,39 @@
-const SPREADSHEET_ID='1YWmUfGar1EYewF7m4kXt8ymKCekTkGjteJxUnJYI4bE';
+/* معرّفات الجداول محفوظة في Script Properties ولا تُنشر في المستودع العام */
+function getScriptPropRequired_(name, label){
+  const value=String(PropertiesService.getScriptProperties().getProperty(name)||'').trim();
+  if(!value)throw Error('يلزم إعداد الخاصية '+name+' ('+label+') في خصائص السكريبت.');
+  return value;
+}
+function getMainSpreadsheetId_(){return getScriptPropRequired_('SPREADSHEET_ID','ملف الجداول والاحتياط')}
+function getStudentsSpreadsheetId_(){return getScriptPropRequired_('STUDENTS_PRIVATE_SPREADSHEET_ID','ملف سجل الطلاب الخاص')}
+function configureSpreadsheetIds(mainId,studentsId){
+  if(!mainId||!studentsId)throw Error('مرّر معرّف ملف الجداول ثم معرّف ملف الطلاب الخاص.');
+  PropertiesService.getScriptProperties().setProperties({
+    SPREADSHEET_ID:String(mainId).trim(),
+    STUDENTS_PRIVATE_SPREADSHEET_ID:String(studentsId).trim()
+  });
+  return 'تم حفظ معرّفات جداول البيانات في خصائص السكريبت بنجاح.';
+}
 const TZ='Asia/Muscat';
 const SH={teachers:'المعلمون',records:'سجل الاحتياط',timetable:'الجدول الأسبوعي',rules:'قواعد التوزيع',cycles:'دورات الاحتياط',settings:'إعدادات النظام'};
 function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
-function ss(){return SpreadsheetApp.openById(SPREADSHEET_ID)}
+function ss(){return SpreadsheetApp.openById(getMainSpreadsheetId_())}
 function sheet(n){const s=ss().getSheetByName(n);if(!s)throw Error('الورقة غير موجودة: '+n);return s}
-function doGet(e){try{const a=(e.parameter.action||'bootstrap');if(a==='attendance')return attendancePage_();if(a==='readinessPublic')return out({ok:true,...readinessPublic_(e.parameter)});if(a==='schoolChangesPublic')return out({ok:true,...schoolChangesPublic_(e.parameter)});if(a==='ping')return out({ok:true});if(a==='subjects')return out({ok:true,subjects:getSubjects()});if(a==='now')return out({ok:true,...serverNow()});if(a==='teachers'||a==='timetable'||a==='records'||a==='bootstrap')return out({ok:false,error:'الوصول إلى حصص الاحتياط يتطلب تسجيل دخول الإدارة'});if(a==='teachers')return out({ok:true,teachers:getTeachers()});if(a==='timetable')return out({ok:true,timetable:getTimetable()});if(a==='records')return out({ok:true,records:getRecords()});if(a==='bootstrap')return out({ok:true,teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()});return out({ok:false,error:'إجراء غير معروف'})}catch(x){return out({ok:false,error:x.message})}}
+function doGet(e){
+  try{
+    const a=(e.parameter.action||'bootstrap');
+    if(a==='attendance')return attendancePage_();
+    if(a==='readinessPublic')return out({ok:true,...readinessPublic_(e.parameter)});
+    if(a==='schoolChangesPublic')return out({ok:true,...schoolChangesPublic_(e.parameter)});
+    if(a==='ping')return out({ok:true});
+    if(a==='subjects')return out({ok:true,subjects:getSubjects()});
+    if(a==='now')return out({ok:true,...serverNow()});
+    if(a==='teachers'||a==='timetable'||a==='records'||a==='bootstrap'){
+      return out({ok:false,error:'الوصول إلى حصص الاحتياط يتطلب تسجيل دخول الإدارة'});
+    }
+    return out({ok:false,error:'إجراء غير معروف'});
+  }catch(x){return out({ok:false,error:x.message})}
+}
 function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
 function serverNow(){const n=new Date(),date=Utilities.formatDate(n,TZ,'yyyy-MM-dd'),dow=+Utilities.formatDate(n,TZ,'u');const days={1:'الإثنين',2:'الثلاثاء',3:'الأربعاء',4:'الخميس',5:'الجمعة',6:'السبت',7:'الأحد'};return{date,day:days[dow],time:Utilities.formatDate(n,TZ,'HH:mm:ss'),timezone:TZ}}
 function getTeachers(){
@@ -117,20 +146,55 @@ function startCycle(d){
 function getSubjects(){const v=sheet('مواد المعلمين').getDataRange().getValues(),o={};v.slice(1).forEach(r=>{const n=String(r[0]||''),c=String(r[1]||''),s=String(r[2]||'');if(n&&c&&s)(o[n]||(o[n]={}))[c]=s});return o}
 function saveSubject(d){const n=String(d.teacher||'').trim(),c=String(d.className||'').trim(),subject=String(d.subject||'').trim();if(!n||!c||!subject||subject.length>100)throw Error('بيانات المادة غير مكتملة');const tt=getTimetable();if(!tt.some(t=>t.teacher===n&&Object.values(t.periods).includes(c)))throw Error('المعلم لا يدرس هذه الشعبة في الجدول');const sh=sheet('مواد المعلمين'),v=sh.getDataRange().getValues();let i=v.findIndex((r,k)=>k>0&&String(r[0])===n&&String(r[1])===c);if(i<0)i=sh.getLastRow();sh.getRange(i+1,1,1,4).setValues([[n,c,subject,new Date()]]);return{subjects:getSubjects()}}
 
-/* الرمز المستقل لقسم الطلاب، محفوظ في Script Properties ولا يُرسل إلى المستودع */
-function verifyStudentAdmin_(d){
- const saved=PropertiesService.getScriptProperties().getProperty('STUDENT_ADMIN_KEY');
- if(!saved||saved.length<8)throw Error('يلزم إعداد STUDENT_ADMIN_KEY برمز لا يقل عن 8 أحرف في خصائص السكريبت');
- const input=String(d.adminKey||'');
- if(input.length!==saved.length)throw Error('رمز قسم الطلاب غير صحيح');
- const a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,input);
- const b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,saved);
- let diff=0;
- for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
- if(diff!==0)throw Error('رمز قسم الطلاب غير صحيح');
+/* التحقق الآمن من رموز الإدارة مع تحديد المحاولات ومقارنة زمنية ثابتة */
+function constantTimeSha256Equal_(input, saved){
+  const a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(input||''),Utilities.Charset.UTF_8);
+  const b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(saved||''),Utilities.Charset.UTF_8);
+  let diff=0;
+  for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
+  return diff===0;
 }
-
-function verifySubjectAdmin_(d){const saved=PropertiesService.getScriptProperties().getProperty('SUBJECT_ADMIN_KEY');if(!saved||saved.length<12)throw Error('لم يتم إعداد رمز إدارة المواد في خصائص السكريبت');const input=String(d.adminKey||'');if(input.length!==saved.length)throw Error('رمز الإدارة غير صحيح');const a=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,input),b=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,saved);let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];if(diff!==0)throw Error('رمز الإدارة غير صحيح')}
+function verifySecretKeys_(propSpecs, rawInput, scope, errorLabel){
+  const cache=CacheService.getScriptCache();
+  const lockKey='saad_auth_fail_'+scope;
+  const attempts=Number(cache.get(lockKey)||0);
+  if(attempts>=8)throw Error('تم تجاوز عدد المحاولات المسموح بها مؤقتًا. انتظر 10 دقائق ثم أعد المحاولة.');
+  const props=PropertiesService.getScriptProperties();
+  const configured=propSpecs
+    .map(spec=>({name:spec.name,min:spec.min,value:String(props.getProperty(spec.name)||'')}))
+    .filter(item=>item.value.length>=item.min);
+  if(!configured.length){
+    throw Error('يلزم إعداد '+propSpecs[0].name+' برمز لا يقل عن '+propSpecs[0].min+' أحرف في خصائص السكريبت');
+  }
+  const input=String(rawInput||'');
+  let matched=false;
+  for(const item of configured){
+    if(constantTimeSha256Equal_(input,item.value))matched=true;
+  }
+  if(!matched){
+    cache.put(lockKey,String(attempts+1),600);
+    throw Error(errorLabel);
+  }
+  cache.remove(lockKey);
+}
+function verifyStudentAdmin_(d){
+  verifySecretKeys_([{name:'STUDENT_ADMIN_KEY',min:8}],d&&d.adminKey,'student','رمز قسم الطلاب غير صحيح');
+}
+function verifySubjectAdmin_(d){
+  verifySecretKeys_([{name:'SUBJECT_ADMIN_KEY',min:12}],d&&d.adminKey,'subject','رمز الإدارة غير صحيح');
+}
+function verifyAttendanceAccess_(adminKey){
+  verifySecretKeys_(
+    [
+      {name:'ATTENDANCE_ACCESS_KEY',min:8},
+      {name:'STUDENT_ADMIN_KEY',min:8},
+      {name:'SUBJECT_ADMIN_KEY',min:12}
+    ],
+    adminKey,
+    'attendance',
+    'رمز الدخول لنظام الحضور والغياب غير صحيح'
+  );
+}
 
 function saveSubjectAll(d){
  const n=String(d.teacher||'').trim(),subject=String(d.subject||'').trim();
@@ -150,9 +214,8 @@ function saveSubjectAll(d){
 }
 
 /* سجل الطلاب الخاص: لا يوفر doGet أي بيانات شخصية */
-const STUDENTS_PRIVATE_SPREADSHEET_ID='1bv2nIKMcu9-I5_dAC7q8-dfcZlCj38fqJbMvyv1An2g';
 function studentsSheet_(){
- const sh=SpreadsheetApp.openById(STUDENTS_PRIVATE_SPREADSHEET_ID).getSheetByName('الطلاب');
+ const sh=SpreadsheetApp.openById(getStudentsSpreadsheetId_()).getSheetByName('الطلاب');
  if(!sh)throw Error('ورقة الطلاب غير موجودة');
  return sh;
 }
@@ -210,7 +273,7 @@ function studentsImport_(d){
 
 /* أرشيف زيارات أولياء الأمور — قاعدة الطلاب الخاصة، دون أي مسار GET عام */
 function guardianVisitsSheet_(){
- const sh=SpreadsheetApp.openById(STUDENTS_PRIVATE_SPREADSHEET_ID).getSheetByName('زيارات أولياء الأمور');
+ const sh=SpreadsheetApp.openById(getStudentsSpreadsheetId_()).getSheetByName('زيارات أولياء الأمور');
  if(!sh)throw Error('ورقة سجل الزيارات غير موجودة في قاعدة الطلاب الخاصة');
  return sh;
 }
@@ -375,7 +438,13 @@ function attendanceBootstrap() {
   return serverNow();
 }
 
-function attendanceOpen(grade, section) {
+function attendanceVerify(adminKey) {
+  verifyAttendanceAccess_(adminKey);
+  return { ok: true, today: serverNow() };
+}
+
+function attendanceOpen(grade, section, adminKey) {
+  verifyAttendanceAccess_(adminKey);
   const today = serverNow();
   const group = attendanceClass_(grade,section);
   const schedule = attendanceSchedule_(today.day,group,today.date);
@@ -390,6 +459,7 @@ function attendanceOpen(grade, section) {
 }
 
 function attendanceSave(d) {
+  verifyAttendanceAccess_(d && d.adminKey);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -427,6 +497,7 @@ function attendanceSave(d) {
 }
 
 function attendanceApprove(d) {
+  verifyAttendanceAccess_(d && d.adminKey);
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -449,7 +520,8 @@ function attendanceApprove(d) {
   }
 }
 
-function attendanceReport(date, selectedPeriod) {
+function attendanceReport(date, selectedPeriod, adminKey) {
+  verifyAttendanceAccess_(adminKey);
   const today = serverNow();
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today.date) throw Error('اختر تاريخًا صحيحًا.');
   const calendarDate = new Date(date+'T12:00:00Z');

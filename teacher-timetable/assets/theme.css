@@ -1,5 +1,31 @@
-/* الخط العربي المحلي والهوية المشتركة — الأستاذ خليل البلوشي */
+/* الخط العربي المحلي والهوية المشتركة — بوابة سعد الرقمية */
 @font-face{font-family:Saad Arabic;src:url('fonts/noto-sans-arabic-regular.woff2') format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Saad Arabic;src:url('fonts/noto-sans-arabic-bold.woff2') format('woff2');font-weight:700 900;font-display:swap}
+
+:root{
+  --saad-bg:#f4f7f5;
+  --saad-surface:#ffffff;
+  --saad-ink:#0f2b2e;
+  --saad-muted:#536b6d;
+  --saad-primary:#125c50;
+  --saad-primary-deep:#0c3f38;
+  --saad-primary-soft:#e7f3ef;
+  --saad-gold:#c48a3a;
+  --saad-gold-soft:#faf3e7;
+  --saad-blue:#1b5e85;
+  --saad-blue-soft:#edf4f9;
+  --saad-line:#d8e4df;
+  --saad-shadow:0 12px 32px -12px rgba(15,43,46,.12),0 2px 6px rgba(15,43,46,.04);
+  --saad-radius:20px;
+}
+
 body,input,button,select,textarea{font-family:'Saad Arabic',Tahoma,Arial,sans-serif!important}
-@media screen{body{background-color:#f5f6f2}}
+::selection{background:#125c5024;color:var(--saad-ink)}
+@media screen{
+  body{
+    background-color:var(--saad-bg);
+    color:var(--saad-ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+}

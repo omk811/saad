@@ -1,9 +1,87 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#174e45"><meta name="description" content="الجداول والخدمات المدرسية، في مكان واحد."><title>البوابة الرقمية لمدرسة سعد | مدرسة سعد بن معاذ</title>
-<link rel="stylesheet" href="teacher-timetable/assets/portal.css?v=20261117">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="pwa/icon-180.png"><script src="pwa/install.js" defer></script><link rel="stylesheet" href="teacher-timetable/assets/theme.css?v=20261117"></head><body>
-<header class="shell"><div class="topbar"><a class="brand" href="index.html" aria-label="بوابة سعد الرئيسية"><span class="brand-name">سعد<span aria-hidden="true">.</span></span><span class="brand-school">مدرسة سعد بن معاذ<br>للتعليم الأساسي</span></a><a class="back-link" href="teacher-timetable/now.html">يومي الدراسي</a></div>
-<div class="hero"><div><h1>البوابة الرقمية لمدرسة سعد</h1><p>الجداول والخدمات المدرسية، في مكان واحد.</p></div><div class="date" id="portal-date" aria-label="تاريخ اليوم"></div></div></header>
-<main class="shell"><nav class="cards " aria-label="البوابة الرقمية لمدرسة سعد"><a class="card featured" href="teacher-timetable/teachers.html"><h2>المعلمون</h2><p>حصتك الحالية، جدولك الأسبوعي، والشعب واجتماعات المواد.</p><span class="open" aria-hidden="true">←</span></a><a class="card blue" href="teacher-timetable/students.html"><h2>الطلاب</h2><p>جدول شعبتك الأسبوعي، وحصص التعلم عن بُعد.</p><span class="open" aria-hidden="true">←</span></a><a class="card gold" href="teacher-timetable/administration.html"><h2>الإدارة المدرسية</h2><p>الاحتياط وسجلات الطلاب وإدارة المواد الدراسية.</p><span class="open" aria-hidden="true">←</span></a></nav><div class="quick-access"><strong>وصول سريع</strong><a href="reserve.html">دفتر الاحتياط</a><a href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance" target="_blank" rel="noopener">حضور وغياب الطلبة</a><button type="button" class="install-button" id="install-app" aria-expanded="false" aria-controls="install-help" hidden>تثبيت البوابة</button><div id="install-help" class="install-help" role="status" hidden><p id="install-steps"></p></div></div></main>
-<footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
-<script src="teacher-timetable/assets/portal.js?v=20261117" defer></script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#125c50">
+  <meta name="description" content="الجداول والخدمات المدرسية لمدرسة سعد بن معاذ للتعليم الأساسي، في مكان واحد.">
+  <title>البوابة الرقمية لمدرسة سعد | مدرسة سعد بن معاذ</title>
+  <link rel="stylesheet" href="teacher-timetable/assets/portal.css?v=20261204">
+  <link rel="stylesheet" href="teacher-timetable/assets/theme.css?v=20261204">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="pwa/icon-180.png">
+  <script src="teacher-timetable/assets/config.js?v=20261204" defer></script>
+  <script src="pwa/install.js?v=20261204" defer></script>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <div class="shell topbar">
+      <a class="brand" href="index.html" aria-label="بوابة سعد الرئيسية">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span class="brand-text">
+          <span class="brand-name">سعد<span class="brand-dot" aria-hidden="true">.</span></span>
+          <span class="brand-school">مدرسة سعد بن معاذ<br>للتعليم الأساسي</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-link" href="teacher-timetable/now.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>يومي الدراسي</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <header class="shell hero">
+    <div>
+      <span class="hero-eyebrow">البيئة المدرسية الرقمية</span>
+      <h1>البوابة الرقمية لمدرسة سعد</h1>
+      <p>الجداول الدراسية، وحصص الاحتياط، والحضور والغياب، وخدمات التعلم عن بُعد في واجهة واحدة سريعة ومنظمة.</p>
+    </div>
+    <div class="date" id="portal-date" aria-label="تاريخ اليوم وحالة الدوام"></div>
+  </header>
+
+  <main class="shell">
+    <nav class="cards" aria-label="الأقسام الرئيسية للبوابة">
+      <a class="card featured" href="teacher-timetable/teachers.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h4"/></svg>
+        </span>
+        <h2>المعلمون</h2>
+        <p>حصتك الحالية والتالية، جدولك الأسبوعي، معلمو الشعب، واجتماعات المواد وخطة الجاهزية.</p>
+        <span class="card-foot"><span>الدخول إلى قسم المعلمين</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card blue" href="teacher-timetable/students.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+        </span>
+        <h2>الطلاب</h2>
+        <p>جدول شعبتك الأسبوعي بالمواد والمعلمين، وروابط حصص التعلم عن بُعد المنشورة.</p>
+        <span class="card-foot"><span>الدخول إلى قسم الطلاب</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card gold" href="teacher-timetable/administration.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <h2>الإدارة المدرسية</h2>
+        <p>دفتر الاحتياط اليومي، حضور وغياب الطلبة، سجلات الطلاب، وزيارات أولياء الأمور.</p>
+        <span class="card-foot"><span>الدخول إلى الإدارة</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+    </nav>
+
+    <div class="quick-access" aria-label="روابط الوصول السريع">
+      <strong>وصول سريع</strong>
+      <a href="reserve.html">دفتر الاحتياط</a>
+      <a data-attendance-link href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance" target="_blank" rel="noopener">حضور وغياب الطلبة</a>
+      <a href="teacher-timetable/student.html">جدول الشعبة</a>
+      <button type="button" class="install-button" id="install-app" aria-expanded="false" aria-controls="install-help" hidden>تثبيت البوابة</button>
+      <div id="install-help" class="install-help" role="status" hidden><p id="install-steps"></p></div>
+    </div>
+  </main>
+
+  <footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
+  <script src="teacher-timetable/assets/portal.js?v=20261204" defer></script>
+</body>
+</html>

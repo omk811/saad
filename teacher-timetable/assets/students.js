@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const API='https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
+const API=(window.SaadConfig&&window.SaadConfig.API_URL)||'https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
 const el=id=>document.getElementById(id);
 const activeGrade=()=>el('studentGrade').value;
 const updateSectionOptions=()=>{const sel=el('studentSection');sel.querySelector('[value="7"]').hidden=activeGrade()!=='السابع';if(activeGrade()!=='السابع'&&sel.value==='7')sel.value='';};

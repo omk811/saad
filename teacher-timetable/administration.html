@@ -1,8 +1,95 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#174e45"><meta name="description" content="الاحتياط وسجلات الطلاب وإدارة المواد الدراسية."><title>الإدارة المدرسية | مدرسة سعد بن معاذ</title>
-<link rel="stylesheet" href="assets/portal.css?v=20261117"><link rel="stylesheet" href="assets/theme.css?v=20261117"></head><body>
-<header class="shell"><div class="topbar"><a class="brand" href="../index.html" aria-label="بوابة سعد الرئيسية"><span class="brand-name">سعد<span aria-hidden="true">.</span></span><span class="brand-school">مدرسة سعد بن معاذ<br>للتعليم الأساسي</span></a><a class="back-link" href="index.html">الأقسام الرئيسية</a></div>
-<div class="hero"><div><h1>الإدارة المدرسية</h1><p>الاحتياط وسجلات الطلاب وإدارة المواد الدراسية.</p></div><div class="date" id="portal-date" aria-label="تاريخ اليوم"></div></div></header>
-<main class="shell"><nav class="cards " aria-label="الإدارة المدرسية"><a class="card featured" href="../reserve.html"><h2>دفتر الاحتياط</h2><p>توزيع حصص الغائبين ومراجعة التكليفات والاعتماد والطباعة.</p><span class="open" aria-hidden="true">←</span></a><a class="card " href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance"><h2>حضور وغياب الطلبة</h2><p>تسجيل الغياب حسب الحصة ومراجعة التقرير اليومي.</p><span class="open" aria-hidden="true">←</span></a><a class="card " href="student-records.html"><h2>قوائم الشعب والطلاب</h2><p>البحث في السجلات وتحديث البيانات وطباعة الكشوف.</p><span class="open" aria-hidden="true">←</span></a><a class="card " href="guardian-visits.html"><h2>زيارات أولياء الأمور</h2><p>تسجيل الزيارات والرجوع إلى أرشيفها.</p><span class="open" aria-hidden="true">←</span></a><a class="card " href="admin.html"><h2>مواد المعلمين</h2><p>إضافة المواد وتعديلها للشعب وحفظها.</p><span class="open" aria-hidden="true">←</span></a></nav><p class="notice">تتطلب عمليات الإدارة رمز الخدمة المعتمد.</p></main>
-<footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
-<script src="assets/portal.js?v=20261117" defer></script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#125c50">
+  <meta name="description" content="الاحتياط وسجلات الطلاب وحضور وغياب الطلبة وإدارة المواد الدراسية.">
+  <title>الإدارة المدرسية | بوابة سعد الرقمية</title>
+  <link rel="stylesheet" href="assets/portal.css?v=20261204">
+  <link rel="stylesheet" href="assets/theme.css?v=20261204">
+  <script src="assets/config.js?v=20261204" defer></script>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <div class="shell topbar">
+      <a class="brand" href="../index.html" aria-label="بوابة سعد الرئيسية">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span class="brand-text">
+          <span class="brand-name">سعد<span class="brand-dot" aria-hidden="true">.</span></span>
+          <span class="brand-school">مدرسة سعد بن معاذ<br>للتعليم الأساسي</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="back-link" href="../index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+          <span>الأقسام الرئيسية</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <header class="shell hero">
+    <div>
+      <span class="hero-eyebrow">الإدارة المدرسية</span>
+      <h1>الإدارة المدرسية</h1>
+      <p>إدارة حصص الاحتياط، حضور وغياب الطلبة، سجلات الشعب، زيارات أولياء الأمور، وتحديث مواد المعلمين.</p>
+    </div>
+    <div class="date" id="portal-date" aria-label="تاريخ اليوم وحالة الدوام"></div>
+  </header>
+
+  <main class="shell">
+    <nav class="cards" aria-label="خدمات الإدارة المدرسية">
+      <a class="card featured" href="../reserve.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+        </span>
+        <h2>دفتر الاحتياط</h2>
+        <p>توزيع حصص الغائبين وفق القواعد المعتمدة ومراجعة التكليفات والاعتماد والطباعة.</p>
+        <span class="card-foot"><span>فتح دفتر الاحتياط</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card blue" data-attendance-link href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance" target="_blank" rel="noopener">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        <h2>حضور وغياب الطلبة</h2>
+        <p>تسجيل الغياب حسب الحصة، اعتماد المعلم، ومراجعة وطباعة التقرير اليومي.</p>
+        <span class="card-foot"><span>فتح سجل الحضور</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card" href="student-records.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <h2>قوائم الشعب والطلاب</h2>
+        <p>البحث في السجلات وتحديث أرقام التواصل وطباعة الكشوف الإدارية.</p>
+        <span class="card-foot"><span>عرض قوائم الطلاب</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card" href="guardian-visits.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </span>
+        <h2>زيارات أولياء الأمور</h2>
+        <p>تسجيل الزيارات المدرسية والرجوع إلى أرشيفها الموثق.</p>
+        <span class="card-foot"><span>فتح سجل الزيارات</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card gold" href="admin.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <h2>مواد المعلمين</h2>
+        <p>إضافة المواد الدراسية وتعديلها للشعب وحفظها مركزيًا في Google Sheets.</p>
+        <span class="card-foot"><span>إدارة المواد</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+    </nav>
+
+    <p class="notice">تتطلب جميع العمليات الإدارية وسجل الحضور والغياب إدخال رمز الخدمة المعتمد.</p>
+  </main>
+
+  <footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
+  <script src="assets/portal.js?v=20261204" defer></script>
+</body>
+</html>

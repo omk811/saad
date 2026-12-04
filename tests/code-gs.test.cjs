@@ -1,0 +1,167 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const crypto = require('node:crypto');
+
+function loadCodeGs(initialProps = {}) {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
+  const propsStore = { ...initialProps };
+  const cacheStore = new Map();
+
+  const sandbox = {
+    console,
+    Date,
+    Math,
+    JSON,
+    Map,
+    Set,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    Error,
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (k) => (Object.prototype.hasOwnProperty.call(propsStore, k) ? propsStore[k] : null),
+        setProperties: (obj) => Object.assign(propsStore, obj),
+      }),
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (k) => (cacheStore.has(k) ? cacheStore.get(k) : null),
+        put: (k, v) => cacheStore.set(k, String(v)),
+        remove: (k) => cacheStore.delete(k),
+      }),
+    },
+    Utilities: {
+      Charset: { UTF_8: 'utf8' },
+      DigestAlgorithm: { SHA_256: 'sha256' },
+      computeDigest: (_alg, value) => Array.from(crypto.createHash('sha256').update(String(value), 'utf8').digest()),
+      formatDate: () => '2026-12-06',
+      getUuid: () => 'uuid-test-1234',
+    },
+    ContentService: {
+      MimeType: { JSON: 'application/json' },
+      createTextOutput: (text) => ({
+        text,
+        setMimeType() { return this; },
+      }),
+    },
+    LockService: {
+      getScriptLock: () => ({
+        waitLock() {},
+        releaseLock() {},
+      }),
+    },
+    SpreadsheetApp: {
+      openById: () => {
+        throw new Error('SpreadsheetApp mock should not be called in unit test');
+      },
+      flush() {},
+    },
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox, { filename: 'Code.gs' });
+  return { sandbox, propsStore, cacheStore };
+}
+
+test('spreadsheet IDs are read from Script Properties and never hardcoded', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
+  assert.doesNotMatch(source, /1YWmUfGar1EYewF7m4kXt8ymKCekTkGjteJxUnJYI4bE/);
+  assert.doesNotMatch(source, /1bv2nIKMcu9-I5_dAC7q8-dfcZlCj38fqJbMvyv1An2g/);
+
+  const { sandbox } = loadCodeGs();
+  assert.throws(() => sandbox.getMainSpreadsheetId_(), /SPREADSHEET_ID/);
+  assert.throws(() => sandbox.getStudentsSpreadsheetId_(), /STUDENTS_PRIVATE_SPREADSHEET_ID/);
+
+  sandbox.configureSpreadsheetIds('main-id-123', 'students-id-456');
+  assert.equal(sandbox.getMainSpreadsheetId_(), 'main-id-123');
+  assert.equal(sandbox.getStudentsSpreadsheetId_(), 'students-id-456');
+});
+
+test('doGet blocks private reserve endpoints and rejects unknown actions', () => {
+  const { sandbox } = loadCodeGs();
+  for (const action of ['bootstrap', 'teachers', 'timetable', 'records']) {
+    const res = JSON.parse(sandbox.doGet({ parameter: { action } }).text);
+    assert.equal(res.ok, false);
+    assert.match(res.error, /تسجيل دخول/);
+  }
+  const unknown = JSON.parse(sandbox.doGet({ parameter: { action: 'nonexistent' } }).text);
+  assert.equal(unknown.ok, false);
+});
+
+test('admin key verification uses constant-time digest and enforces lockout after 8 failed attempts', () => {
+  const { sandbox } = loadCodeGs({
+    SUBJECT_ADMIN_KEY: 'StrongAdminKey2026!',
+    STUDENT_ADMIN_KEY: 'StudentKey99',
+  });
+
+  // Valid keys pass
+  assert.doesNotThrow(() => sandbox.verifySubjectAdmin_({ adminKey: 'StrongAdminKey2026!' }));
+  assert.doesNotThrow(() => sandbox.verifyStudentAdmin_({ adminKey: 'StudentKey99' }));
+
+  // 8 failed attempts trigger lockout
+  for (let i = 0; i < 8; i++) {
+    assert.throws(() => sandbox.verifySubjectAdmin_({ adminKey: 'wrong-' + i }), /غير صحيح/);
+  }
+  assert.throws(() => sandbox.verifySubjectAdmin_({ adminKey: 'StrongAdminKey2026!' }), /تجاوز عدد المحاولات/);
+});
+
+test('attendance endpoints require valid access key', () => {
+  const { sandbox } = loadCodeGs({
+    ATTENDANCE_ACCESS_KEY: 'AttendPass2026',
+  });
+
+  assert.throws(() => sandbox.attendanceOpen('5', '1', ''), /غير صحيح/);
+  assert.throws(() => sandbox.attendanceOpen('5', '1', 'wrong'), /غير صحيح/);
+  assert.throws(() => sandbox.attendanceSave({ date: '2026-12-06' }), /غير صحيح/);
+  assert.throws(() => sandbox.attendanceApprove({ date: '2026-12-06' }), /غير صحيح/);
+  assert.throws(() => sandbox.attendanceReport('2026-12-06', '', 'wrong'), /غير صحيح/);
+
+  const verified = sandbox.attendanceVerify('AttendPass2026');
+  assert.equal(verified.ok, true);
+});
+
+test('reserve rules enforce exclusions, trainee schedule limits, and daily caps', () => {
+  const { sandbox } = loadCodeGs();
+  assert.equal(sandbox.reserveDailyLimit_('عزام علي', 'الأحد'), 0);
+  assert.equal(sandbox.reserveDailyLimit_('عزام علي', 'الأربعاء'), 2);
+  assert.equal(sandbox.reserveDailyLimit_('أحمد العجمي', 'الأربعاء'), 1);
+  assert.equal(sandbox.reserveDailyLimit_('أحمد العجمي', 'الخميس'), 2);
+  assert.equal(sandbox.reserveLimit_({ name: 'عزام علي', base: 10, extra: 0 }), 4);
+
+  const teachers = [
+    { name: 'معلم أ', base: 18, extra: 0, eligible: true, scheduleName: 'معلم أ' },
+    { name: 'خليل عربي', base: 15, extra: 0, eligible: true, scheduleName: 'خليل عربي' },
+  ];
+  const tt = [
+    { teacher: 'معلم أ', day: 'الأحد', periods: { 1: '1/5', 2: '', 3: '2/5', 4: '', 5: '', 6: '', 7: '', 8: '' } },
+    { teacher: 'خليل عربي', day: 'الأحد', periods: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '' } },
+  ];
+
+  // Excluded teacher cannot be assigned
+  assert.throws(
+    () => sandbox.hardValidate({ reserve: 'خليل عربي', day: 'الأحد', className: '1/5', period: 2 }, teachers, tt, new Map(), new Map(), new Set()),
+    /غير مؤهل/
+  );
+
+  // Teacher with original class in period 1 cannot take reserve in period 1
+  assert.throws(
+    () => sandbox.hardValidate({ reserve: 'معلم أ', day: 'الأحد', className: '3/5', period: 1 }, teachers, tt, new Map(), new Map(), new Set()),
+    /حصة أصلية/
+  );
+
+  // Valid assignment succeeds
+  const batch = new Map();
+  assert.doesNotThrow(
+    () => sandbox.hardValidate({ reserve: 'معلم أ', day: 'الأحد', className: '3/5', period: 2 }, teachers, tt, new Map(), batch, new Set())
+  );
+  assert.equal(batch.get('معلم أ'), 1);
+});
