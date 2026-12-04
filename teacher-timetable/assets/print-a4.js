@@ -42,6 +42,14 @@ function prepare(){
  html[data-saad-print] #daily td.sig{height:5mm!important}
  html[data-saad-print] #daily th,html[data-saad-print] #daily td{padding:.7mm!important}
  html[data-saad-print] .school-bell{display:none!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] #studentClassTimetable{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .student-timetable{width:100%!important;table-layout:fixed!important;font-size:9pt!important;border-collapse:collapse!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .student-timetable td,html[data-saad-print] body[data-print-target=studentClassTimetable] .student-timetable th{padding:2mm 1mm!important;line-height:1.3!important;overflow-wrap:anywhere!important;white-space:normal!important;vertical-align:middle!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .student-timetable th:first-child{width:10%!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .student-lesson{display:block!important;line-height:1.3!important;min-height:0!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .student-lesson small{display:block!important;font-size:8pt!important;line-height:1.3!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .print-meta{font-size:14pt!important;margin:0 0 4mm!important}
+ html[data-saad-print] body[data-print-target=studentClassTimetable] .foot{padding:2mm 0!important;margin:0!important}
  html[data-saad-print] .day-lesson{padding:3px 0!important}
  html[data-saad-print] .day-schedule{padding:0!important}
  `;
