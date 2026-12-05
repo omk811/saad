@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#125c50">
-  <meta name="description" content="الجداول والخدمات المدرسية لمدرسة سعد بن معاذ للتعليم الأساسي، في مكان واحد.">
+  <meta name="description" content="خدمات المعلمين والجداول المدرسية ودفتر الاحتياط في مدرسة سعد بن معاذ للتعليم الأساسي.">
   <title>البوابة الرقمية لمدرسة سعد | مدرسة سعد بن معاذ</title>
   <link rel="stylesheet" href="teacher-timetable/assets/portal.css?v=20261204">
   <link rel="stylesheet" href="teacher-timetable/assets/theme.css?v=20261204">
@@ -39,16 +39,61 @@
     <div>
       <span class="hero-eyebrow">البيئة المدرسية الرقمية</span>
       <h1>البوابة الرقمية لمدرسة سعد</h1>
-      <p>الجداول الدراسية، وحصص الاحتياط، والحضور والغياب، وخدمات التعلم عن بُعد في واجهة واحدة سريعة ومنظمة.</p>
+      <p>خدمات المعلمين اليومية والجداول المدرسية ودفتر الاحتياط في واجهة واحدة سريعة ومنظمة.</p>
     </div>
     <div class="date" id="portal-date" aria-label="تاريخ اليوم وحالة الدوام"></div>
   </header>
 
   <main class="shell" id="main-content">
     <section class="school-dashboard" data-school-dashboard aria-label="حالة اليوم الدراسي"><article><h2>الحصة الحالية</h2><strong data-current>—</strong><small data-remaining></small></article><article><h2>الحصة التالية</h2><strong data-next>—</strong></article><p data-network role="status"></p></section>
-    <div class="section-heading"><h2>الخدمات المدرسية</h2><span>اختر القسم المناسب لك</span></div>
-    <nav class="cards" aria-label="الأقسام الرئيسية للبوابة">
-      <a class="card featured" href="teacher-timetable/teachers.html">
+    <div class="section-heading"><h2>خدمات المعلمين</h2><span>أدوات يومك المدرسي</span></div>
+    <nav class="cards" aria-label="خدمات المعلمين ودفتر الاحتياط">
+      <a class="card featured" href="teacher-timetable/now.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <h2>يومي الدراسي</h2>
+        <p>الحصة الحالية والتالية، وجدول اليوم وإشعارات بداية الحصص ونهايتها.</p>
+        <span class="card-foot"><span>فتح اليوم الدراسي</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card" href="teacher-timetable/weekly.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        </span>
+        <h2>جدولي الأسبوعي</h2>
+        <p>حصص الأسبوع الكاملة والمواد والشعب، مع خيار الطباعة بتنسيق A4.</p>
+        <span class="card-foot"><span>عرض الجدول الأسبوعي</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card" href="teacher-timetable/classes.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </span>
+        <h2>الشعب والحصص</h2>
+        <p>معلمو كل شعبة، والبحث السريع عن المعلم حسب اليوم والحصة.</p>
+        <span class="card-foot"><span>البحث في الشعب</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card" href="teacher-timetable/meetings.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <h2>اجتماعات المواد</h2>
+        <p>ابحث عن الأوقات المشتركة لتفرغ معلمي المادة دون تعارض مع الحصص.</p>
+        <span class="card-foot"><span>تنسيق اجتماع</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a class="card gold" href="reserve.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+        </span>
+        <h2>دفتر الاحتياط</h2>
+        <p>توزيع حصص الغائبين وفق القواعد المعتمدة ومراجعة التكليفات والاعتماد والطباعة.</p>
+        <span class="card-foot"><span>فتح دفتر الاحتياط</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+
+      <a hidden data-archived-service="true" class="card featured" href="teacher-timetable/teachers.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h4"/></svg>
         </span>
@@ -57,7 +102,7 @@
         <span class="card-foot"><span>الدخول إلى قسم المعلمين</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
-      <a class="card blue" href="teacher-timetable/students.html">
+      <a hidden data-archived-service="true" class="card blue" href="teacher-timetable/students.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
         </span>
@@ -66,7 +111,7 @@
         <span class="card-foot"><span>الدخول إلى قسم الطلاب</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
-      <a class="card gold" href="teacher-timetable/administration.html">
+      <a hidden data-archived-service="true" class="card gold" href="teacher-timetable/administration.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </span>
@@ -80,10 +125,10 @@
       <strong>وصول سريع</strong>
       <a href="teacher-timetable/now.html">يومي الدراسي</a>
       <a href="teacher-timetable/weekly.html">الجدول الأسبوعي</a>
-      <a href="teacher-timetable/readiness.html">التعلم عن بُعد</a>
+      <a hidden data-archived-service="true" href="teacher-timetable/readiness.html">التعلم عن بُعد</a>
       <a href="reserve.html">دفتر الاحتياط</a>
-      <a data-attendance-link href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance" target="_blank" rel="noopener">حضور وغياب الطلبة</a>
-      <a href="teacher-timetable/student.html">جدول الشعبة</a>
+      <a hidden data-archived-service="true" data-attendance-link href="https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec?action=attendance" target="_blank" rel="noopener">حضور وغياب الطلبة</a>
+      <a hidden data-archived-service="true" href="teacher-timetable/student.html">جدول الشعبة</a>
       <button type="button" class="install-button" id="install-app" aria-expanded="false" aria-controls="install-help" hidden>تثبيت البوابة</button>
       <div id="install-help" class="install-help" role="status" hidden><p id="install-steps"></p></div>
     </div>

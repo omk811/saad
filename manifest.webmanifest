@@ -2,7 +2,7 @@
   "id": "./",
   "name": "البوابة الرقمية لمدرسة سعد بن معاذ",
   "short_name": "بوابة سعد",
-  "description": "الجداول المدرسية وخدمات المعلمين والطلبة والإدارة",
+  "description": "خدمات المعلمين والجداول المدرسية ودفتر الاحتياط",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -30,8 +30,8 @@
       "url": "./teacher-timetable/now.html"
     },
     {
-      "name": "جدول الشعبة",
-      "url": "./teacher-timetable/student.html"
+      "name": "دفتر الاحتياط",
+      "url": "./reserve.html"
     },
     {
       "name": "الخدمات المدرسية",
