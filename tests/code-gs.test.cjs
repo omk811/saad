@@ -53,6 +53,7 @@ function loadCodeGs(initialProps = {}) {
         setMimeType() { return this; },
       }),
     },
+    HtmlService: {createHtmlOutputFromFile: name => {assert.equal(name,'ExamPlanner');return {getContent:()=>'<html>PRIVATE_EXAM_PAYLOAD</html>'};}},
     LockService: {
       getScriptLock: () => ({
         waitLock() {},
@@ -163,3 +164,5 @@ test('reserve rules enforce exclusions, trainee schedule limits, and daily caps'
   );
   assert.equal(batch.get('معلم أ'), 1);
 });
+
+test('exam planner private content requires the reserve admin key on POST',()=>{const {sandbox}=loadCodeGs({SUBJECT_ADMIN_KEY:'StrongAdminKey2026!'});const call=adminKey=>JSON.parse(sandbox.doPost({postData:{contents:JSON.stringify({action:'examPlannerOpen',adminKey})}}).text);for(const k of [undefined,'wrong-key']){const denied=call(k);assert.equal(denied.ok,false);assert.equal(denied.html,undefined)}const deniedGet=JSON.parse(sandbox.doGet({parameter:{action:'examPlannerOpen'}}).text);assert.equal(deniedGet.ok,false);assert.equal(deniedGet.html,undefined);const allowed=call('StrongAdminKey2026!');assert.equal(allowed.ok,true);assert.match(allowed.html,/PRIVATE_EXAM_PAYLOAD/);});
