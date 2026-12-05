@@ -166,3 +166,18 @@ test('reserve rules enforce exclusions, trainee schedule limits, and daily caps'
 });
 
 test('exam planner private content requires the reserve admin key on POST',()=>{const {sandbox}=loadCodeGs({SUBJECT_ADMIN_KEY:'StrongAdminKey2026!'});const call=adminKey=>JSON.parse(sandbox.doPost({postData:{contents:JSON.stringify({action:'examPlannerOpen',adminKey})}}).text);for(const k of [undefined,'wrong-key']){const denied=call(k);assert.equal(denied.ok,false);assert.equal(denied.html,undefined)}const deniedGet=JSON.parse(sandbox.doGet({parameter:{action:'examPlannerOpen'}}).text);assert.equal(deniedGet.ok,false);assert.equal(deniedGet.html,undefined);const allowed=call('StrongAdminKey2026!');assert.equal(allowed.ok,true);assert.match(allowed.html,/PRIVATE_EXAM_PAYLOAD/);});
+
+test('exam storage authenticated, revision-checked, append-only and round-trips chunks',()=>{
+ const {sandbox}=loadCodeGs({SUBJECT_ADMIN_KEY:'StrongAdminKey2026!'});
+ const rows=[];let tab=null;const mock={getLastRow:()=>rows.length,getMaxColumns:()=>26,setFrozenRows(){},insertColumnsAfter(){},getRange(r,c,n=1,m=1){return {getValue:()=>rows[r-1]?.[c-1],getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>rows[r-1+i]?.[c-1+j]??'')),setValues(v){v.forEach((line,i)=>{rows[r-1+i]??=[];line.forEach((x,j)=>rows[r-1+i][c-1+j]=x);});}}}};
+ sandbox.ss=()=>({getSheetByName:()=>tab,insertSheet:()=>tab=mock});
+ const call=(action,adminKey,extra={})=>JSON.parse(sandbox.doPost({postData:{contents:JSON.stringify({action,adminKey,...extra})}}).text);
+ const key='StrongAdminKey2026!',settings={teachers:'x'.repeat(23000),rooms:'',schedule:'',absences:'',perRoom:'1',minDays:'2',maxDays:'4',correction:'',control:'',students:'30',nextExam:false},state={schema:1,settings,result:null,history:[]};
+ assert.equal(call('examPlannerLoad','wrong').ok,false);assert.equal(rows.length,0);
+ assert.equal(call('examPlannerLoad',key).revision,0);
+ assert.equal(call('examPlannerSave',key,{revision:0,state}).revision,1);
+ assert.deepEqual(call('examPlannerLoad',key).state,state);
+ assert.equal(call('examPlannerSave',key,{revision:0,state}).ok,false);assert.equal(rows.length,2);
+ assert.equal(call('examPlannerSave',key,{revision:1,state}).revision,2);assert.equal(rows.length,3);
+ assert.equal(call('examPlannerSave','wrong',{revision:2,state}).ok,false);assert.equal(rows.length,3);
+});
