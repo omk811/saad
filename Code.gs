@@ -34,7 +34,7 @@ function doGet(e){
     return out({ok:false,error:'إجراء غير معروف'});
   }catch(x){return out({ok:false,error:x.message})}
 }
-function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='examPlannerOpen'){verifySubjectAdmin_(d);return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent()});}else if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
+function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='examPlannerOpen'){verifySubjectAdmin_(d);return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent()});}else if(d.action==='examPlannerLoad'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerLoad_()});}else if(d.action==='examPlannerSave'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerSave_(d)});}else if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
 function serverNow(){const n=new Date(),date=Utilities.formatDate(n,TZ,'yyyy-MM-dd'),dow=+Utilities.formatDate(n,TZ,'u');const days={1:'الإثنين',2:'الثلاثاء',3:'الأربعاء',4:'الخميس',5:'الجمعة',6:'السبت',7:'الأحد'};return{date,day:days[dow],time:Utilities.formatDate(n,TZ,'HH:mm:ss'),timezone:TZ}}
 function getTeachers(){
   const rows=sheet(SH.teachers).getDataRange().getValues();
@@ -751,4 +751,38 @@ function schoolProgress_(d) {
   const order=(a,b)=>a.group.localeCompare(b.group,'ar',{numeric:true})||a.slot-b.slot;
   const uncovered=getRecords().filter(r=>r.date===date&&!r.reserve).map(r=>({group:r.className.split('/').reverse().join('/'),slot:r.period,teacher:r.absent}));
   return {date,missing:missing.sort(order),waiting:waiting.sort(order),uncovered,scheduled:grid.size};
+}
+
+// Exam planner: append-only, revision-checked snapshots; all callers already hold the script lock and have verified the reserve administrator key.
+const EXAM_PLANNER_TAB_='المراقبة الامتحانية';
+function examPlannerSheet_(){
+ const book=ss();let tab=book.getSheetByName(EXAM_PLANNER_TAB_);
+ if(!tab){tab=book.insertSheet(EXAM_PLANNER_TAB_);tab.getRange(1,1,1,4).setValues([['الإصدار','وقت الحفظ','عدد الأجزاء','بيانات النسخة (JSON)']]);tab.setFrozenRows(1);}
+ if(String(tab.getRange(1,1).getValue())!=='الإصدار')throw Error('توجد ورقة بالاسم نفسه ذات بنية مختلفة؛ لم تُمس بياناتها.');
+ return tab;
+}
+function examPlannerRead_(tab){
+ const row=tab.getLastRow();if(row<=1)return {revision:0,state:null};
+ const [revision,updated,parts]=tab.getRange(row,1,1,3).getValues()[0];
+ if(!Number.isInteger(revision)||revision<1||!Number.isInteger(parts)||parts<1||parts>40)throw Error('آخر إصدار غير صالح؛ راجع سجل المراقبة.');
+ const raw=tab.getRange(row,4,1,parts).getValues()[0].map(x=>{if(typeof x!=='string'||!x.startsWith('JSON:'))throw Error('بيانات الإصدار ناقصة');return x.slice(5)}).join('');
+ return {revision,state:JSON.parse(raw),updated:String(updated)};
+}
+function examPlannerLoad_(){return examPlannerRead_(examPlannerSheet_());}
+function examPlannerSave_(d){
+ const state=d.state;
+ if(!state||state.schema!==1||!state.settings||typeof state.settings!=='object'||!Array.isArray(state.history)||state.history.length>500||state.settings.nextExam!==true&&state.settings.nextExam!==false)throw Error('صيغة بيانات المنظّم غير صالحة');
+ const keys=['teachers','rooms','schedule','absences','perRoom','minDays','maxDays','correction','control','students'];
+ for(const k of keys)if(typeof state.settings[k]!=='string'||state.settings[k].length>50000)throw Error('إعداد غير صالح: '+k);
+ if(state.result!==null){const r=state.result;if(!r||!Array.isArray(r.rows)||!Array.isArray(r.teacherRows)||r.rows.length>40||r.teacherRows.length>200||!Number.isInteger(r.per)||r.per<1||r.per>4)throw Error('جدول غير صالح');
+ const teachers=new Map(r.teacherRows.map(t=>[t.name,t]));if(teachers.size!==r.teacherRows.length)throw Error('أسماء مكررة');
+ const dates=new Set();for(const day of r.rows){if(typeof day.date!=='string'||dates.has(day.date)||!Array.isArray(day.rooms)||day.rooms.length>100)throw Error('يوم غير صالح');dates.add(day.date);const used=new Set(),rooms=new Set();for(const room of day.rooms){if(typeof room.room!=='string'||rooms.has(room.room)||!Array.isArray(room.monitors)||room.monitors.length>r.per)throw Error('غرفة غير صالحة');rooms.add(room.room);for(const name of room.monitors){const t=teachers.get(name);if(!t||used.has(name)||!Array.isArray(t.blocked)||t.blocked.includes(day.date))throw Error('تعارض في توزيع المراقبة');used.add(name);}}}
+ for(const t of r.teacherRows){if(r.rows.filter(day=>day.rooms.some(room=>room.monitors.includes(t.name))).length>r.max)throw Error('تجاوز الحد الأعلى للتكليف');}
+ }
+ const raw=JSON.stringify(state);if(raw.length>800000)throw Error('حجم النسخة أكبر من الحد المسموح');
+ const tab=examPlannerSheet_(),current=examPlannerRead_(tab);if(!Number.isInteger(d.revision)||d.revision!==current.revision)throw Error('حُفظ إصدار أحدث من جهاز آخر. استرجع آخر نسخة أولًا قبل إجراء تعديل جديد.');
+ const chunks=[];for(let i=0;i<raw.length;i+=20000)chunks.push('JSON:'+raw.slice(i,i+20000));
+ const revision=current.revision+1,updated=Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd HH:mm:ss'),values=[revision,updated,chunks.length,...chunks];
+ if(tab.getMaxColumns()<values.length)tab.insertColumnsAfter(tab.getMaxColumns(),values.length-tab.getMaxColumns());
+ tab.getRange(tab.getLastRow()+1,1,1,values.length).setValues([values]);SpreadsheetApp.flush();return {revision,updated};
 }
