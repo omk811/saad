@@ -33,7 +33,7 @@
     <div>
       <span class="hero-eyebrow">قسم المعلمين</span>
       <h1>أهلًا بك في قسم المعلمين</h1>
-      <p>تابع حصتك الحالية والتالية، واطّلع على جدولك الأسبوعي والشعب واجتماعات المواد وخطة الجاهزية.</p>
+      <p>تابع حصتك الحالية والتالية، واطّلع على جدولك الأسبوعي والشعب واجتماعات المواد ودفتر الاحتياط.</p>
     </div>
     <div class="date" id="portal-date" aria-label="تاريخ اليوم وحالة الدوام"></div>
   </header>
@@ -76,7 +76,7 @@
         <span class="card-foot"><span>تنسيق اجتماع</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
-      <a class="card blue" href="emergency.html">
+      <a hidden data-archived-service="true" class="card blue" href="emergency.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
         </span>
@@ -85,13 +85,21 @@
         <span class="card-foot"><span>إدارة الجاهزية</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
-      <a class="card gold" href="administration.html">
+      <a hidden data-archived-service="true" class="card gold" href="administration.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </span>
         <h2>الإدارة المدرسية</h2>
         <p>إدارة المواد وسجلات الطلاب ودفتر الاحتياط وحضور وغياب الطلبة.</p>
         <span class="card-foot"><span>الانتقال للإدارة</span><span class="open" aria-hidden="true">←</span></span>
+      </a>
+    <a class="card gold" href="../reserve.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+        </span>
+        <h2>دفتر الاحتياط</h2>
+        <p>توزيع حصص الغائبين وفق القواعد المعتمدة ومراجعة التكليفات والاعتماد والطباعة.</p>
+        <span class="card-foot"><span>فتح دفتر الاحتياط</span><span class="open" aria-hidden="true">←</span></span>
       </a>
     </nav>
   </main>
