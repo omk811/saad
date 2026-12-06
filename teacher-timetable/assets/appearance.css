@@ -1,0 +1,35 @@
+/* Shared appearance, screen only: original print rules remain intact. */
+@media screen{
+.saad-theme-control{display:inline-flex!important;align-items:center;gap:7px;flex-wrap:nowrap;width:auto!important;min-width:0!important;max-width:100%;margin:8px 0;padding:5px 9px;border:1px solid #a8bfb5;border-radius:12px;background:#f4faf7;color:#173e41;font-size:.85rem;line-height:1.5;font-weight:700;box-shadow:0 2px 8px #0001}
+.saad-theme-control select{width:auto!important;min-width:0!important;min-height:44px!important;padding:5px 8px!important;margin:0!important;background:#fff;color:#173e41;border:1px solid #a8bfb5;border-radius:8px;font:inherit}
+.saad-theme-floating{position:fixed;inset-inline-end:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:100000;box-shadow:0 3px 18px #0004}
+html[data-saad-theme=dark]{color-scheme:dark;--saad-bg:#101c20;--saad-surface:#192a2e;--saad-ink:#e4efec;--saad-muted:#aec5bf;--saad-primary:#87d6bb;--saad-primary-deep:#a2e6cf;--saad-primary-soft:#25473f;--saad-gold:#eac487;--saad-gold-soft:#403322;--saad-blue:#9ccde9;--saad-blue-soft:#203b4a;--saad-line:#38514f;--saad-shadow:0 8px 22px #0003;--bg:#101c20;--surface:#192a2e;--card:#192a2e;--ink:#e4efec;--muted:#aec5bf;--green:#87d6bb;--green-deep:#a2e6cf;--green-soft:#25473f;--gold:#eac487;--gold-soft:#403322;--blue:#9ccde9;--blue-soft:#203b4a;--line:#38514f;--p:#a4d8ed;--p2:#285779;--ok:#a1e4bb;--warn:#f2ca87;--bad:#ffb3b3;--accent:#80cdb4;--accent-2:#a2e6cf;background:#101c20;color:#e4efec}
+html[data-saad-theme=dark] body{background:#101c20!important;color:#e4efec!important}
+html[data-saad-theme=dark] :is(.topbar-wrap,.quick-access,footer,.foot,.exam-bar){background:#17262a!important;color:#aec5bf!important;border-color:#38514f!important}
+html[data-saad-theme=dark] :is(.card:not(.featured),.panel,.period,.day-card,.class-teacher,.lookup-class-card,.quick-tools,.date,.meeting-panel,.student-panel,.em-panel,.school-dashboard article,.day-schedule,.personal-alerts,.school-clock,.exam-gate,dialog,fieldset,.teacher-checklist,#printFontPreview,.check,main>section,main>form,#lessons article,.slot,.gate-card,.notice,.note,.summary,.toolbar){background:#192a2e!important;color:#e4efec!important;border-color:#38514f!important;box-shadow:none}
+html[data-saad-theme=dark] :is(.card.gold,.card.blue){background:#192a2e!important}
+html[data-saad-theme=dark] :is(.card.gold .card-icon,.card.gold .open,.notice,.warn,.recess-row,.no-slots,.pending){background:#403322!important;color:#f2ca87!important;border-color:#715b3c!important}
+html[data-saad-theme=dark] :is(.card.blue .card-icon,.card.blue .open){background:#203b4a!important;color:#9ccde9!important}
+html[data-saad-theme=dark] :is(.card.gold .card-foot){color:#eac487!important}
+html[data-saad-theme=dark] :is(.card.blue .card-foot){color:#9ccde9!important}
+html[data-saad-theme=dark] :is(.card-foot,.lesson-times,.day-lesson,.lesson-line,.lookup-class-head,.meeting-footnote,.teacher-option){border-color:#38514f!important}
+html[data-saad-theme=dark] :is(.sub,.hint,.muted,.empty,.weekly-subject,.student-lesson small,.period .num,.class-teacher small,.lookup-class-head span,.lookup-class-subject,.lesson-lookup-summary span,.lesson-number,.sync-bar span,.meeting-counter,.meeting-status,.meeting-help,.meeting-footnote,.meeting-stamp,.slot small,.intro p,.day-lesson p,.day-lesson small,.lesson-times span,.day-times>span>span,.clock-zone,.em-hint,.em-panel p,.print-help,#reserveGate p,.absent-count){color:#aec5bf!important}
+html[data-saad-theme=dark] :is(.lesson-times bdi,.day-times bdi,.meeting-panel label,.em-panel h2,.em-controls label,.em-notes,.slot strong,.stat,.weekly-class,.lookup-class-teacher){color:#a2e6cf!important}
+html[data-saad-theme=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background:#101f23!important;color:#e4efec!important;border-color:#49645f!important}
+html[data-saad-theme=dark] :is(input,textarea)::placeholder{color:#a1b7b3}
+html[data-saad-theme=dark] :is(table,td){background-color:#192a2e;color:#e4efec;border-color:#38514f!important}
+html[data-saad-theme=dark] th{background:#263d3c!important;color:#e0f0e9!important;border-color:#49645f!important}
+html[data-saad-theme=dark] :is(.weekly,.tablewrap,.student-scroll,.meeting-matrix){border-color:#38514f!important}
+html[data-saad-theme=dark] :is(.secondary,.tab:not(.active),.light,.section-print,.sync-bar button,.view-switch button:not([aria-pressed=true]),.section-tabs button:not([aria-pressed=true]),.quick-links a,.quick-access a,.back-link,.stat,.day-number,.period.free,.empty-lesson,.live-pill.is-idle){background:#25413c!important;color:#c1ead9!important;border-color:#49645f!important}
+html[data-saad-theme=dark] :is(.primary,.tab.active,.install-button){background:#176b59!important;color:#fff!important;border-color:#428e77!important}
+html[data-saad-theme=dark] :is(.ok,.available,.slot.best,.school-clock[data-state=active]){background:#203f30!important;color:#a1e4bb!important;border-color:#498763!important}
+html[data-saad-theme=dark] :is(.danger,.off,.busy,.school-clock[data-state=ended]){background:#472a30!important;color:#ffb3b3!important;border-color:#87535b!important}
+html[data-saad-theme=dark] :is(.error,.conflict,.lookup-class-warning,.student-lesson em,.gate-error,.exam-status,#printSettingsError){color:#ffb3b3!important}
+html[data-saad-theme=dark] #reserveGate{background:#101c20!important}
+html[data-saad-theme=dark] :is(.teacher-option:hover,.check:hover,.quick-links a:hover){background:#2d4843!important}
+html[data-saad-theme=dark] .recess-row :is(strong,bdi){color:#f2ca87!important}
+html[data-saad-theme=dark] .saad-theme-control{background:#192a2e;color:#e4efec;border-color:#49645f}
+html[data-saad-theme=dark] :focus-visible{outline-color:#eac487!important}
+@media(max-width:480px){.saad-theme-control{font-size:.78rem;gap:4px;padding:3px 6px}.saad-theme-control select{min-height:44px!important}.saad-theme-floating{bottom:max(8px,env(safe-area-inset-bottom));inset-inline-end:8px}}
+}
+@media print{.saad-theme-control{display:none!important}html{color-scheme:light!important}}
