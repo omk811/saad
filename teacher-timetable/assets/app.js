@@ -13,6 +13,7 @@
   const subjects = window.SaadSubjects;
   const DAYS = window.SAAD_TIMETABLE.days;
   const GRADES = { 5: 'الخامس', 6: 'السادس', 7: 'السابع', 8: 'الثامن' };
+  const teacherLabel = name => window.SaadTeacherLabel?.(name) || name;
   const names = Object.keys(DATA).sort((a, b) => a.localeCompare(b, 'ar'));
   const classes = [...new Set(Object.values(DATA).flatMap(days => Object.values(days).flat()).filter(Boolean))]
     .sort((a, b) => Number(a.split('/')[1]) - Number(b.split('/')[1]) || Number(a.split('/')[0]) - Number(b.split('/')[0]));
@@ -37,7 +38,7 @@
     if (!section || (id === 'studentClassTimetable' && !$('studentClassSelect').value)) return;
     const classMeta = $('classPrintMeta');
     if (classMeta) classMeta.textContent = $('classTeacherSelect').value ? label($('classTeacherSelect').value) : 'يرجى اختيار الشعبة';
-    if ($('weeklyPrintMeta')) $('weeklyPrintMeta').textContent = 'المعلم ' + $('teacher').value;
+    if ($('weeklyPrintMeta')) $('weeklyPrintMeta').textContent = 'المعلم ' + teacherLabel($('teacher').value);
     if ($('lookupPrintMeta')) $('lookupPrintMeta').textContent = $('lookupDay').value + ' — الحصة ' + $('lookupPeriod').value + ' · ' + window.SaadSchoolTimes.periods[Number($('lookupPeriod').value)-1].join(' – ') + ' — الصف ' + GRADES[$('lookupClass').value];
     document.querySelectorAll('.print-selected').forEach(node => node.classList.remove('print-selected'));
     section.classList.add('print-selected');
@@ -58,7 +59,7 @@
 
   if ($('teacher')) {
     const teacher = $('teacher');
-    fill(teacher, names.map(name => [name, name]));
+    fill(teacher, names.map(name => [name, teacherLabel(name)]));
     const previous = read('saad-timetable-teacher');
     if (DATA[previous]) teacher.value = previous;
     function renderTeacher() {
@@ -87,7 +88,7 @@
       if (!code) { $('classTeacherResult').textContent = 'اختر الصف والشعبة لعرض المعلمين.'; return; }
       const teachers = names.map(name => ({ name, count: Object.values(DATA[name]).flat().filter(value => value === code).length }))
         .filter(row => row.count).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ar'));
-      $('classTeacherResult').innerHTML = '<div class="class-teacher-grid">' + teachers.map(row => '<article class="class-teacher"><strong>' + safe(row.name) + '</strong><div class="sub">' + safe(subject(row.name, code)) + '</div><small>الحصص الأسبوعية ' + row.count + '</small></article>').join('') + '</div>';
+      $('classTeacherResult').innerHTML = '<div class="class-teacher-grid">' + teachers.map(row => '<article class="class-teacher"><strong>' + safe(teacherLabel(row.name)) + '</strong><div class="sub">' + safe(subject(row.name, code)) + '</div><small>الحصص الأسبوعية ' + row.count + '</small></article>').join('') + '</div>';
     }
     select.addEventListener('change', renderClass);
     renderers.push(renderClass);
@@ -109,7 +110,7 @@
         groups.get(code).push(name);
       }
       const ordered = [...groups].sort(([a], [b]) => Number(a.split('/')[0]) - Number(b.split('/')[0]));
-      $('lookupResult').innerHTML = '<div class="lesson-lookup-summary"><strong>' + ordered.length + ' شعبة لديها حصة</strong><span>' + safe(day) + ' — الحصة ' + period + '</span></div>' + (ordered.length ? '<div class="lookup-class-grid">' + ordered.map(([code, teachers]) => '<article class="lookup-class-card' + (teachers.length > 1 ? ' has-conflict' : '') + '"><div class="lookup-class-head"><span>الصف ' + safe(GRADES[grade]) + '</span><strong>الشعبة ' + safe(code.split('/')[0]) + '</strong></div>' + teachers.map(name => '<div class="lookup-class-info"><div class="lookup-class-teacher">' + safe(name) + '</div><div class="lookup-class-subject">' + safe(subject(name, code)) + '</div></div>').join('') + (teachers.length > 1 ? '<div class="lookup-class-warning">تعارض يحتاج إلى مراجعة</div>' : '') + '</article>').join('') + '</div>' : '<p>لا توجد حصص لهذا الصف في التوقيت المحدد.</p>');
+      $('lookupResult').innerHTML = '<div class="lesson-lookup-summary"><strong>' + ordered.length + ' شعبة لديها حصة</strong><span>' + safe(day) + ' — الحصة ' + period + '</span></div>' + (ordered.length ? '<div class="lookup-class-grid">' + ordered.map(([code, teachers]) => '<article class="lookup-class-card' + (teachers.length > 1 ? ' has-conflict' : '') + '"><div class="lookup-class-head"><span>الصف ' + safe(GRADES[grade]) + '</span><strong>الشعبة ' + safe(code.split('/')[0]) + '</strong></div>' + teachers.map(name => '<div class="lookup-class-info"><div class="lookup-class-teacher">' + safe(teacherLabel(name)) + '</div><div class="lookup-class-subject">' + safe(subject(name, code)) + '</div></div>').join('') + (teachers.length > 1 ? '<div class="lookup-class-warning">تعارض يحتاج إلى مراجعة</div>' : '') + '</article>').join('') + '</div>' : '<p>لا توجد حصص لهذا الصف في التوقيت المحدد.</p>');
     }
     for (const id of ['lookupDay', 'lookupPeriod', 'lookupClass']) $(id).addEventListener('change', renderLookup);
     renderers.push(renderLookup);
@@ -137,7 +138,7 @@
         return '<td class="has-lesson">' + teachers.map((name, index) => {
           const value = subjects.lookup(name, code);
           if (!value) missing++;
-          return '<div class="student-lesson"><b>' + safe(value || 'المادة غير محددة') + '</b><small>' + safe(name) + '</small>' + (teachers.length > 1 && index === 0 ? '<em>تعارض يحتاج إلى مراجعة</em>' : '') + '</div>';
+          return '<div class="student-lesson"><b>' + safe(value || 'المادة غير محددة') + '</b><small>' + safe(teacherLabel(name)) + '</small>' + (teachers.length > 1 && index === 0 ? '<em>تعارض يحتاج إلى مراجعة</em>' : '') + '</div>';
         }).join('') + '</td>';
       }).join('') + '</tr>').join('');
       $('studentPrintMeta').textContent = 'جدول الطالب — ' + label(code) + ' — العام الدراسي 2026/2027';
@@ -149,7 +150,7 @@
 
   if ($('subjectsAdmin')) {
     const teacher = $('editTeacher'), group = $('editClass'), input = $('editSubject'), status = $('subjectStatus');
-    fill(teacher, names.map(name => [name, name]));
+    fill(teacher, names.map(name => [name, teacherLabel(name)]));
     let dirty = false;
     input.addEventListener('input', () => { dirty = true; });
     function editValue() {
