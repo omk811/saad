@@ -14,7 +14,9 @@
   <script src="pwa/install.js?v=20261204" defer></script>
   <link rel="stylesheet" href="teacher-timetable/assets/release.css?v=20261204r2">
   <script src="teacher-timetable/assets/dashboard.js?v=20261204r2" defer></script>
-<link rel="stylesheet" href="teacher-timetable/assets/appearance.css?v=20261206"><script src="teacher-timetable/assets/appearance.js?v=20261206"></script></head>
+<link rel="stylesheet" href="teacher-timetable/assets/appearance.css?v=20261206"><script src="teacher-timetable/assets/appearance.js?v=20261206"></script><style>
+#saadNews{width:min(540px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid var(--saad-line);border-radius:20px;padding:24px;background:var(--saad-surface);color:var(--saad-ink);box-shadow:0 20px 60px #0004;direction:rtl}#saadNews::backdrop{background:#0b2025a6}#saadNews h2{margin:0 0 6px;font-size:1.4rem}#saadNews p{color:var(--saad-muted)}#saadNews li{padding:8px 0;line-height:1.8}#saadNews .news-close{background:#125c50;color:white;border:0;border-radius:10px;padding:10px 22px;min-height:44px;font:inherit;cursor:pointer}#saadNewsOpen{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--saad-line);border-radius:12px;background:var(--saad-surface);color:var(--saad-ink)}@media print{#saadNews,#saadNewsOpen{display:none!important}}
+</style></head>
 <body>
   <a class="skip-link" href="#main-content">انتقل إلى الخدمات</a>
   <div class="topbar-wrap">
@@ -129,7 +131,7 @@
     </nav>
 
     <div class="quick-access" aria-label="روابط الوصول السريع">
-      <strong>وصول سريع</strong>
+      <strong>وصول سريع</strong><button type="button" id="saadNewsOpen">جديد بوابة سعد</button>
       <a href="teacher-timetable/now.html">يومي الدراسي</a>
       <a href="teacher-timetable/weekly.html">الجدول الأسبوعي</a>
       <a hidden data-archived-service="true" href="teacher-timetable/readiness.html">التعلم عن بُعد</a>
@@ -144,5 +146,5 @@
 
   <footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
   <script src="teacher-timetable/assets/portal.js?v=20261204" defer></script>
-</body>
+<dialog id="saadNews" aria-labelledby="saadNewsTitle"><h2 id="saadNewsTitle">جديد بوابة سعد الرقمية</h2><p>تحديثات ٦ ديسمبر ٢٠٢٦</p><ul><li><strong>تبديل الحصص:</strong> من جدولي الأسبوعي، ليوم واحد دون رمز، بعد فحص التعارض. يتطلب تفعيل الخادم.</li><li><strong>المظهر:</strong> نهاري وليلي وتلقائي مع حفظ الاختيار.</li><li><strong>منظّم المراقبة:</strong> بوابة إدارية محمية، مع دعم الحفظ السحابي بعد تفعيل الخادم.</li></ul><form method="dialog"><button class="news-close" autofocus>إغلاق</button></form></dialog><script src="teacher-timetable/assets/news.js?v=20261206" defer></script></body>
 </html>
