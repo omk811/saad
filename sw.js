@@ -1,5 +1,5 @@
 /* SAAD: cache public assets only. */
-const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261206r1';
+const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v3-20261206r3';
 function cachePolicy(path,search=''){
  if(['','index.html','teacher-timetable/teachers.html','teacher-timetable/students.html'].includes(path)&&!search)return 'network';
  if(/^teacher-timetable\/assets\/timetable-[0-9-]+\.json$/.test(path))return 'network';

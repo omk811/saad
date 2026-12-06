@@ -660,13 +660,15 @@ function schoolChangesPublic_(p) {
   return {date,changes:schoolChanges_(date).filter(change=>!group||change.group===group)};
 }
 
+const SCHOOL_TRAINEE_SUPERVISORS_={'عزام علي':'فيصل القمشوعي','محمد حمد':'احمد الشرقي','عبدالرحمن قاسم':'محمد الخزيمي','أحمد العجمي':'محمد المعمري'};
 function schoolDayGrid_(date) {
   const day = ATTENDANCE_DAYS_[new Date(date+'T12:00:00Z').getUTCDay()];
-  const {groups,teachers:names}=attendanceTimetableDay_(day);
+  const {groups,teachers}=attendanceTimetableDay_(day);
+  const names=teachers.filter(n=>!SCHOOL_TRAINEE_SUPERVISORS_[n]);
   const grid=new Map();
   for(const [code,periods] of groups){
     const group=code.split('/').reverse().join('/');
-    for(const [slot,teachers] of Object.entries(periods))grid.set(group+'|'+slot,teachers);
+    for(const [slot,teachers] of Object.entries(periods))grid.set(group+'|'+slot,[...new Set(teachers.map(n=>SCHOOL_TRAINEE_SUPERVISORS_[n]||n))]);
   }
   const changes = schoolChanges_(date);
   for (const change of changes.filter(c=>c.type==='swap')) {
@@ -789,17 +791,17 @@ function examPlannerSave_(d){
 
 /* Daily swaps: public, same class, today only; existing dated change ledger. */
 function schoolTodaySwapContext_(d){
- const date=readinessDate_(serverNow().date);
- if(d.date!==date)throw Error('التبديل متاح لليوم الحالي فقط بتوقيت عُمان.');
- const ctx=schoolDayGrid_(date),now=serverNow().time;
+ const today=serverNow(),date=readinessDate_(d.date);
+ if(date<today.date)throw Error('لا يمكن تبديل حصص يوم سابق.');
+ const ctx=schoolDayGrid_(date),now=today.time;
  const starts=['07:35','08:20','09:00','09:50','10:55','11:40','12:25','13:10'];
  // Use the winter bell schedule; period three begins at 09:05.
  starts[2]='09:05';
- const future=slot=>now.slice(0,5)<starts[slot-1];
+ const future=slot=>date>today.date||now.slice(0,5)<starts[slot-1];
  const unavailable=(name)=>name==='عمر البلوشي'&&!['الأربعاء','الخميس'].includes(ctx.day)||name==='خليل اسلامية'&&ctx.day==='الأحد';
  const reserves=getRecords().filter(r=>r.date===date);
  const absent=new Set(reserves.map(r=>r.absent));
- const reserveBusy=(name,slot)=>reserves.some(r=>r.reserve===name&&r.period===slot);
+ const reserveBusy=(name,slot)=>reserves.some(r=>r.reserve===name&&Number(r.period)===slot);
  const allowed=(a,b,first,second)=>future(first)&&future(second)&&!unavailable(a)&&!unavailable(b)&&!absent.has(a)&&!absent.has(b)&&!reserveBusy(a,second)&&!reserveBusy(b,first)&&!reserves.some(r=>[first,second].includes(r.period)&&[a,b].includes(r.absent));
  return {...ctx,date,allowed,future};
 }
@@ -814,7 +816,7 @@ function schoolTodaySwapOptions_(d){
   for(let second=1;second<=8;second++){
    if(second===first)continue;
    const b=ctx.grid.get(group+'|'+second)||[];
-   if(b.length!==1||b[0]===teacher||!ctx.allowed(teacher,b[0],first,second))continue;
+   if(b.length!==1||b[0]===teacher||SCHOOL_TRAINEE_SUPERVISORS_[b[0]]||!ctx.allowed(teacher,b[0],first,second))continue;
    const conflict=[...ctx.grid].some(([k,n])=>{const [g,p]=k.split('|');return g!==group&&((+p===first&&n.includes(b[0]))||(+p===second&&n.includes(teacher)));});
    if(!conflict)options.push({group,first,second,beforeFirst:teacher,beforeSecond:b[0],afterFirst:b[0],afterSecond:teacher});
   }

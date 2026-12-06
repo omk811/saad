@@ -7,6 +7,7 @@ if(!timetable){
  return;
 }
 const {teachers:DATA,days:DAYS}=timetable;
+const teacherLabel=n=>window.SaadTeacherLabel?.(n)||n;
 const teacherNames=Object.keys(DATA).sort((a,b)=>a.localeCompare(b,'ar'));
 const $=id=>document.getElementById(id);
 const selected=new Set();
@@ -17,7 +18,7 @@ function members(){return teacherNames.filter(n=>selected.has(n));}
 function renderTeachers(){
  const filter=normalized($('teacherFilter').value);
  const filtered=teacherNames.filter(n=>normalized(n).includes(filter));
- $('meetingTeachers').innerHTML=filtered.map(n=>'<label class="teacher-option"><input type="checkbox" data-name="'+safe(n)+'" '+(selected.has(n)?'checked':'')+'><span>'+safe(n)+'</span></label>').join('')||'<p class="meeting-help">لا توجد أسماء مطابقة.</p>';
+ $('meetingTeachers').innerHTML=filtered.map(n=>'<label class="teacher-option"><input type="checkbox" data-name="'+safe(n)+'" '+(selected.has(n)?'checked':'')+' ><span>'+safe(teacherLabel(n))+'</span></label>').join('')||'<p class="meeting-help">لا توجد أسماء مطابقة.</p>';
  $('chosenCount').textContent=selected.size+' من '+teacherNames.length+' معلمًا';
 }
 $('meetingTeachers').addEventListener('change',ev=>{
