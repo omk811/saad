@@ -34,7 +34,7 @@ function doGet(e){
     return out({ok:false,error:'إجراء غير معروف'});
   }catch(x){return out({ok:false,error:x.message})}
 }
-function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='examPlannerOpen'){verifySubjectAdmin_(d);return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent()});}else if(d.action==='examPlannerLoad'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerLoad_()});}else if(d.action==='examPlannerSave'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerSave_(d)});}else if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
+function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='examPlannerOpen'){verifySubjectAdmin_(d);return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent()});}else if(d.action==='examPlannerLoad'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerLoad_()});}else if(d.action==='examPlannerSave'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerSave_(d)});}else if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolTodaySwapOptions'){verifySubjectAdmin_(d);r=schoolTodaySwapOptions_(d);}else if(d.action==='schoolTodaySwapPublish'){verifySubjectAdmin_(d);r=schoolTodaySwapPublish_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
 function serverNow(){const n=new Date(),date=Utilities.formatDate(n,TZ,'yyyy-MM-dd'),dow=+Utilities.formatDate(n,TZ,'u');const days={1:'الإثنين',2:'الثلاثاء',3:'الأربعاء',4:'الخميس',5:'الجمعة',6:'السبت',7:'الأحد'};return{date,day:days[dow],time:Utilities.formatDate(n,TZ,'HH:mm:ss'),timezone:TZ}}
 function getTeachers(){
   const rows=sheet(SH.teachers).getDataRange().getValues();
@@ -785,4 +785,47 @@ function examPlannerSave_(d){
  const revision=current.revision+1,updated=Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd HH:mm:ss'),values=[revision,updated,chunks.length,...chunks];
  if(tab.getMaxColumns()<values.length)tab.insertColumnsAfter(tab.getMaxColumns(),values.length-tab.getMaxColumns());
  tab.getRange(tab.getLastRow()+1,1,1,values.length).setValues([values]);SpreadsheetApp.flush();return {revision,updated};
+}
+
+/* Daily swaps: authenticated, same class, today only; existing dated change ledger. */
+function schoolTodaySwapContext_(d){
+ const date=readinessDate_(serverNow().date);
+ if(d.date!==date)throw Error('التبديل متاح لليوم الحالي فقط بتوقيت عُمان.');
+ const ctx=schoolDayGrid_(date),now=serverNow().time;
+ const starts=['07:35','08:20','09:00','09:50','10:55','11:40','12:25','13:10'];
+ // Use the winter bell schedule; period three begins at 09:05.
+ starts[2]='09:05';
+ const future=slot=>now.slice(0,5)<starts[slot-1];
+ const unavailable=(name)=>name==='عمر البلوشي'&&!['الأربعاء','الخميس'].includes(ctx.day)||name==='خليل اسلامية'&&ctx.day==='الأحد';
+ const reserves=getRecords().filter(r=>r.date===date);
+ const absent=new Set(reserves.map(r=>r.absent));
+ const reserveBusy=(name,slot)=>reserves.some(r=>r.reserve===name&&r.period===slot);
+ const allowed=(a,b,first,second)=>future(first)&&future(second)&&!unavailable(a)&&!unavailable(b)&&!absent.has(a)&&!absent.has(b)&&!reserveBusy(a,second)&&!reserveBusy(b,first)&&!reserves.some(r=>[first,second].includes(r.period)&&[a,b].includes(r.absent));
+ return {...ctx,date,allowed,future};
+}
+function schoolTodaySwapOptions_(d){
+ const ctx=schoolTodaySwapContext_(d),teacher=String(d.teacher||'');
+ if(!ctx.names.includes(teacher))throw Error('اختر معلمًا صحيحًا.');
+ const options=[],lessons=[];
+ for(const [key,a] of ctx.grid){
+  const [group,slot]=key.split('|'),first=Number(slot);
+  if(a.length!==1||a[0]!==teacher||!ctx.future(first))continue;
+  lessons.push({group,first});
+  for(let second=1;second<=8;second++){
+   if(second===first)continue;
+   const b=ctx.grid.get(group+'|'+second)||[];
+   if(b.length!==1||b[0]===teacher||!ctx.allowed(teacher,b[0],first,second))continue;
+   const conflict=[...ctx.grid].some(([k,n])=>{const [g,p]=k.split('|');return g!==group&&((+p===first&&n.includes(b[0]))||(+p===second&&n.includes(teacher)));});
+   if(!conflict)options.push({group,first,second,beforeFirst:teacher,beforeSecond:b[0],afterFirst:b[0],afterSecond:teacher});
+  }
+ }
+ return {date:ctx.date,lessons,options};
+}
+function schoolTodaySwapPublish_(d){
+ const reason=String(d.reason||'');
+ if(!['طارئ','استكمال نشاط','استكمال المنهج','تنسيق بين المعلمين'].includes(reason)||d.agreed!==true)throw Error('حدد السبب وأكد اتفاق المعلمين.');
+ const options=schoolTodaySwapOptions_(d).options;
+ const match=options.find(o=>o.group===d.group&&o.first===Number(d.first)&&o.second===Number(d.second)&&o.beforeSecond===d.beforeSecond);
+ if(!match)throw Error('لم يعد التبديل متاحًا؛ أعد البحث عن البدائل.');
+ return schoolPublishChange_({...match,date:d.date,type:'swap'});
 }
