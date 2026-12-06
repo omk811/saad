@@ -20,7 +20,7 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 @media(max-width:500px){.school-clock{padding:18px 12px}.school-clock .clock{font-size:clamp(2.75rem,13vw,4rem)}.day-lesson .day-times{grid-column:2;gap:28px}.day-times bdi{font-size:1.25rem}.recess-row{display:block}.recess-row .day-times{margin-top:10px;gap:28px}.lesson-times bdi{font-size:1.65rem}}
 @media print{.school-clock{display:none!important}.lesson-times bdi,.day-times bdi{font-size:11pt}.day-lesson .day-times{grid-column:auto;gap:12px}.day-times>span>span{font-size:8pt}.recess-row{break-inside:avoid;display:flex;padding:8px;margin:4px 0}.recess-row>strong{font-size:11pt}.lesson-times{margin-top:8px}}
 </style>
-<script src="assets/school-times.js?v=20261204"></script><script src="assets/config.js?v=20261204"></script><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../pwa/icon-180.png"><script src="assets/lesson-alerts.js?v=20261204r8" defer></script><style>.personal-alerts{margin:14px 0;padding:16px;border:1px solid #cbdcd6;border-radius:14px;background:#fff}.personal-alerts h2{font-size:1.05rem;margin:0 0 8px}.personal-alerts .alert-options{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.personal-alerts label{display:inline-flex;align-items:center;gap:6px}.personal-alerts input{width:20px;height:20px}.personal-alerts button{min-height:44px;margin:4px}.personal-alerts p{font-size:.85rem}@media print{.personal-alerts{display:none!important}}</style><link rel="stylesheet" href="assets/appearance.css?v=20261206"><script src="assets/appearance.js?v=20261206"></script></head>
+<script src="assets/school-times.js?v=20261204"></script><script src="assets/config.js?v=20261204"></script><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../pwa/icon-180.png"><script src="assets/lesson-alerts.js?v=20261204r8" defer></script><style>.personal-alerts{margin:14px 0;padding:16px;border:1px solid #cbdcd6;border-radius:14px;background:#fff}.personal-alerts h2{font-size:1.05rem;margin:0 0 8px}.personal-alerts .alert-options{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.personal-alerts label{display:inline-flex;align-items:center;gap:6px}.personal-alerts input{width:20px;height:20px}.personal-alerts button{min-height:44px;margin:4px}.personal-alerts p{font-size:.85rem}@media print{.personal-alerts{display:none!important}}</style><link rel="stylesheet" href="assets/appearance.css?v=20261206"><script src="assets/appearance.js?v=20261206"></script><link rel="stylesheet" href="assets/now-compact.css?v=20261206r5"><script src="assets/lesson-countdown.js?v=20261206r5"></script></head>
 <body>
 <header><div><a href="teachers.html">العودة إلى قسم المعلمين</a><h1>يومي الدراسي</h1><p>مدرسة سعد بن معاذ للتعليم الأساسي</p></div></header>
 <main>
@@ -36,15 +36,15 @@ main,header>div,footer{width:min(1060px,calc(100% - 30px))}body{background:#f5f6
 <label><span id="whoLabel">المعلم</span><select id="who"></select></label>
 </div>
 
-<div class="personal-alerts no-print"><h2>مساعدي الدراسي · إشعارات الحصص</h2><p id="pinnedTeacher"></p><button type="button" id="pinTeacher">تعيين معلمي</button><button type="button" id="unpinTeacher">إلغاء التثبيت</button><div class="alert-options"><label><input type="checkbox" id="alertStart" checked> بداية الحصة</label><label><input type="checkbox" id="alertEnd" checked> نهاية الحصة</label></div><button type="button" id="toggleAlerts">تفعيل إشعارات الحصص</button><button type="button" id="testAlerts" disabled>إرسال إشعار تجريبي</button><button type="button" id="repairAlerts">إصلاح الاشتراك</button><p id="alertStatus" role="status">إشعارات خلفية شخصية في أيام الدوام المعتمدة، بعد السماح للمتصفح.</p><details><summary>مساعدة الإشعارات على الهاتف</summary><p>أندرويد: افتح الرابط في Chrome أو Firefox مباشرة، لا من داخل واتساب. تأكد من إذن الإشعارات وتحديث المتصفح. إذا تعذر التسجيل جرّب إصلاح الاشتراك أو شبكة أخرى. على iPhone وiPad افتح الموقع من الشاشة الرئيسية.</p></details></div><details><summary>جرّب يومًا ووقتًا</summary><div class="simulation">
+<div class="personal-alerts no-print"><div class="alerts-head"><div><h2>إشعارات الحصص</h2><p id="pinnedTeacher"></p></div><div class="alerts-main"><button type="button" id="pinTeacher">تعيين معلمي</button><button type="button" id="toggleAlerts">تفعيل إشعارات الحصص</button></div></div><p id="alertStatus" role="status">إشعارات خلفية شخصية في أيام الدوام المعتمدة، بعد السماح للمتصفح.</p><details class="alerts-extra"><summary>خيارات الإشعارات والمساعدة</summary><div class="alert-options"><label><input type="checkbox" id="alertStart" checked> بداية الحصة</label><label><input type="checkbox" id="alertEnd" checked> نهاية الحصة</label></div><div class="alerts-main"><button type="button" id="testAlerts" disabled>إرسال إشعار تجريبي</button><button type="button" id="repairAlerts">إصلاح الاشتراك</button><button type="button" id="unpinTeacher">إلغاء التثبيت</button></div><p class="note">أندرويد: افتح الرابط في Chrome أو Firefox مباشرة، لا من داخل واتساب. تأكد من إذن الإشعارات وتحديث المتصفح. إذا تعذر التسجيل جرّب إصلاح الاشتراك أو شبكة أخرى. على iPhone وiPad افتح الموقع من الشاشة الرئيسية.</p></details></div><details><summary>جرّب يومًا ووقتًا</summary><div class="simulation">
 <label>التاريخ<input id="demoDate" type="date" min="2026-11-01" max="2027-03-25" required></label>
 <label>الوقت<input id="demoTime" type="time" step="1" required></label>
 </div><div class="demo-actions"><button id="preview" type="button">عرض الوقت التجريبي</button><button id="live" type="button" aria-pressed="true">الوقت الحالي</button></div>
 <p class="note" id="demoStatus" role="status"></p></details>
 </section>
 <div class="cards" aria-live="polite">
-<article class="card" id="currentCard"><h2>الآن</h2><strong id="current"></strong><p id="currentDetail"></p><div class="lesson-times" id="currentTiming" hidden><div><span>البداية</span><bdi id="currentStart" dir="ltr"></bdi></div><div><span>النهاية</span><bdi id="currentEnd" dir="ltr"></bdi></div></div></article>
-<article class="card"><h2>الحصة التالية</h2><strong id="next"></strong><p id="nextDetail"></p><div class="lesson-times" id="nextTiming" hidden><div><span>البداية</span><bdi id="nextStart" dir="ltr"></bdi></div><div><span>النهاية</span><bdi id="nextEnd" dir="ltr"></bdi></div></div></article>
+<article class="card" id="currentCard"><h2>الآن</h2><strong id="current"></strong><p id="currentDetail"></p><div class="lesson-times" id="currentTiming" hidden><div><span>البداية</span><bdi id="currentStart" dir="ltr"></bdi></div><div><span>النهاية</span><bdi id="currentEnd" dir="ltr"></bdi></div></div><div class="lesson-countdown no-print" id="currentCountdown" hidden aria-live="off"><span id="currentCountdownLabel">المتبقي على النهاية</span><bdi id="currentCountdownValue" dir="ltr"></bdi></div></article>
+<article class="card"><h2>الحصة التالية</h2><strong id="next"></strong><p id="nextDetail"></p><div class="lesson-times" id="nextTiming" hidden><div><span>البداية</span><bdi id="nextStart" dir="ltr"></bdi></div><div><span>النهاية</span><bdi id="nextEnd" dir="ltr"></bdi></div></div><div class="lesson-countdown no-print" id="nextCountdown" hidden aria-live="off"><span>المتبقي على البداية</span><bdi id="nextCountdownValue" dir="ltr"></bdi></div></article>
 </div>
 <section class="day-schedule"><div class="day-heading"><h2>حصص اليوم</h2><div class="day-actions"><a href="weekly.html" id="weekLink">الجدول الأسبوعي</a><button type="button" id="printDay">طباعة اليوم</button></div></div><p id="dayLabel" class="note"></p><div id="dayLessons"></div><div class="day-actions no-print"><button type="button" id="refreshMaterials">تحديث المواد</button><span class="note" id="materialStatus" role="status"></span></div></section>
 <section id="todayChanges" hidden><h2>تغييرات اليوم</h2><ul id="changeList"></ul></section>
@@ -163,7 +163,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   return {date:[p.year,p.month,p.day].join('-'),time:p.hour+':'+p.minute+':'+p.second};
  }
  const dateFormat=new Intl.DateTimeFormat('ar-OM',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Muscat'});
- let displaySignature='',subjectRevision=0;
+ let displaySignature='',subjectRevision=0,countdownPlan=null;
+ function updateCountdown(when){const v=window.SaadLessonCountdown.values(countdownPlan,when.time);for(const [prefix,value] of [['current',v.current],['next',v.next]]){const el=$(prefix+'Countdown');el.hidden=value===null;if(value!==null)$(prefix+'CountdownValue').textContent=value;} $('currentCountdownLabel').textContent=countdownPlan?.label||'المتبقي على النهاية';}
  function display(){
   const when=simulated||liveTime(),day=headings[weekday(when.date)];
   refreshChanges(when.date);
@@ -175,12 +176,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('currentCard').dataset.state=phase.state;
 
   const signature=JSON.stringify([when.date,when.time.slice(0,5),Boolean(simulated),mode.value,who.value,changes,subjectRevision]);
-  if(signature===displaySignature)return;
+  if(signature===displaySignature){updateCountdown(when);return;}
   displaySignature=signature;
   $('caption').textContent=dateFormat.format(new Date(when.date+'T12:00:00Z'));
   $('clockZone').textContent=simulated?'وقت تجريبي · توقيت سلطنة عُمان':'توقيت سلطنة عُمان';
   const schedule=scheduleWithSwaps(teachers,day,changes);
   const currentTimeline=timeline(schedule,mode.value,who.value,when.date,when.time);
+  countdownPlan={end:phase.kind==='lesson'&&findLesson(schedule,mode.value,who.value,day,phase.slot)?phase.end:['recess','assembly','transition'].includes(phase.kind)?phase.end:null,next:currentTimeline.nextStart||null,label:phase.kind==='recess'?'المتبقي من الفسحة':phase.kind==='assembly'?'المتبقي من الطابور':phase.kind==='transition'?'المتبقي من الفاصل':'المتبقي على نهاية الحصة'};
+  updateCountdown(when);
   for(const [id,value] of Object.entries(currentTimeline))$(id).textContent=value;
   $('currentTiming').hidden=!currentTimeline.currentStart||!currentTimeline.currentEnd;
   $('nextTiming').hidden=!currentTimeline.nextStart;
