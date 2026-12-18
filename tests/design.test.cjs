@@ -13,10 +13,10 @@ const timetablePages = ['admin', 'administration', 'all', 'classes', 'emergency'
 
 test('channel identity design layer is linked on every active page', () => {
   for (const p of rootPages) {
-    assert.match(read(p), /teacher-timetable\/assets\/design\.css\?v=20261218/, p);
+    assert.match(read(p), /teacher-timetable\/assets\/design\.css\?v=20261218r2/, p);
   }
   for (const p of timetablePages) {
-    assert.match(read(p), /assets\/design\.css\?v=20261218/, p);
+    assert.match(read(p), /assets\/design\.css\?v=20261218r2/, p);
   }
   const css = read('teacher-timetable/assets/design.css');
   assert.match(css, /@media screen\{/);
@@ -41,4 +41,21 @@ test('attendance page declares a mobile viewport', () => {
 test('meetings and student records stylesheets are cache-versioned', () => {
   assert.doesNotMatch(read('teacher-timetable/meetings.html'), /href="assets\/(portal|meetings)\.css"/);
   assert.doesNotMatch(read('teacher-timetable/student-records.html'), /href="assets\/(portal|students)\.css"/);
+});
+
+test('hero text stays readable on light and dark headers', () => {
+  const css = read('teacher-timetable/assets/design.css');
+  // Dark internal-header styling must not swallow the light portal hero.
+  assert.match(css, /header:not\(\.hero\)\{/);
+  assert.doesNotMatch(css, /\n  header\{/);
+  assert.doesNotMatch(css, /\.hero h1\{color:var\(--channel-teal\)\}/);
+  // Light portal hero: dark text on cream; dark heroes: white text.
+  assert.match(css, /\.shell\.hero h1\{color:var\(--channel-teal\)/);
+  assert.match(css, /\.shell\.hero p\{color:#43595c\}/);
+  assert.match(css, /header\.hero:not\(\.shell\) h1,section\.hero h1\{color:#ffffff/);
+  assert.match(css, /header\.hero:not\(\.shell\) p,section\.hero p\{color:#e8f3ee/);
+  // Watermark sits behind card text, never over it.
+  assert.match(css, /\.card\.featured::before\{[^}]*z-index:-1/);
+  // Cache busting for the fixed layer.
+  assert.match(read('sw.js'), /v4-20261218r2/);
 });
