@@ -1,0 +1,169 @@
+/* هوية قناة الأستاذ خليل البلوشي — طبقة تصميم بوابة سعد
+   أخضر مزرق عميق + ذهبي + كريمي، مع حرف «ض» علامةً مائية.
+   طبقة عرض فقط: لا تغيّر المحتوى أو البيانات أو الصلاحيات،
+   وقواعدها للشاشة فقط حتى لا تمسّ الطباعة المعتمدة. */
+@media screen{
+  :root{
+    --channel-teal:#0c4a42;
+    --channel-teal-bright:#126356;
+    --channel-gold:#b8862f;
+    --channel-gold-soft:#f3e5c8;
+    --channel-cream:#faf6ec;
+    --saad-bg:var(--channel-cream);
+    --saad-gold:var(--channel-gold);
+    --saad-gold-soft:#f7ecd4;
+    --bg:var(--channel-cream);
+    --gold:var(--channel-gold);
+    --gold-soft:#f7ecd4;
+  }
+
+  body{
+    background:
+      radial-gradient(880px 440px at 92% -10%,rgba(18,99,86,.12),transparent 65%),
+      radial-gradient(620px 380px at 6% 2%,rgba(184,134,47,.10),transparent 65%),
+      var(--channel-cream);
+  }
+  html[data-saad-theme=dark] body{background:#101c20!important}
+
+  ::selection{background:rgba(184,134,47,.35)}
+  :focus-visible{outline:3px solid var(--channel-gold);outline-offset:3px}
+
+  /* الشريط العلوي والهوية */
+  .topbar-wrap{
+    background:rgba(250,246,236,.88);
+    border-bottom:2px solid var(--channel-gold-soft);
+  }
+  .brand-mark{
+    background:linear-gradient(145deg,var(--channel-teal-bright),var(--channel-teal));
+    box-shadow:0 0 0 2px var(--channel-cream),0 0 0 4px var(--channel-gold),0 10px 20px -8px rgba(12,74,66,.55);
+  }
+  .brand-dot{color:var(--channel-gold)}
+
+  /* ترويسات الصفحات الداخلية */
+  header{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    background:linear-gradient(135deg,var(--channel-teal) 0%,var(--channel-teal-bright) 72%,#177a68 100%);
+    border-bottom:3px solid var(--channel-gold);
+  }
+  header::after{
+    content:"ض";
+    position:absolute;
+    inset-inline-end:1.5rem;
+    top:50%;
+    transform:translateY(-54%);
+    font-size:clamp(7rem,16vw,12rem);
+    font-weight:800;
+    line-height:1;
+    color:rgba(243,229,200,.13);
+    pointer-events:none;
+    z-index:-1;
+  }
+  html[data-saad-theme=dark] header{
+    background:linear-gradient(135deg,#0d2f2b,#123f39);
+  }
+
+  /* الترويسة الرئيسية في الصفحة الأولى */
+  .hero{position:relative;isolation:isolate}
+  .hero::after{
+    content:"ض";
+    position:absolute;
+    inset-inline-end:0;
+    top:-1.5rem;
+    font-size:clamp(8rem,18vw,13rem);
+    font-weight:800;
+    line-height:1;
+    color:rgba(184,134,47,.10);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .hero-eyebrow{
+    background:var(--channel-gold-soft);
+    color:#6c4b1b;
+    border:1px solid rgba(184,134,47,.35);
+  }
+  html[data-saad-theme=dark] .hero-eyebrow{background:#403322;color:#f2ca87}
+  .hero h1{color:var(--channel-teal)}
+  html[data-saad-theme=dark] .hero h1{color:#e4efec}
+
+  /* البطاقات واللوحات */
+  .card,.panel,.exam-gate,#reserveGate .gate-card,.date,.quick-access,.school-dashboard article{
+    border-color:rgba(184,134,47,.28);
+    box-shadow:0 14px 34px -18px rgba(12,74,66,.35),0 2px 8px rgba(12,74,66,.05);
+  }
+  .card{border-block-start:3px solid rgba(184,134,47,.45)}
+  .card:hover{border-block-start-color:var(--channel-gold)}
+  .card.featured{
+    background:linear-gradient(150deg,var(--channel-teal-bright),var(--channel-teal) 78%);
+    border-color:var(--channel-teal);
+    border-block-start-color:var(--channel-gold);
+  }
+  .card.featured::before{
+    content:"ض";
+    position:absolute;
+    inset-inline-end:.6rem;
+    bottom:-2.6rem;
+    font-size:7.5rem;
+    font-weight:800;
+    line-height:1;
+    color:rgba(243,229,200,.14);
+    pointer-events:none;
+  }
+  .card-icon{
+    background:var(--channel-gold-soft);
+    color:var(--channel-teal);
+  }
+  .card.gold .card-icon,.card.blue .card-icon{background:var(--channel-gold-soft);color:#7a5514}
+  .card.featured .card-icon{background:rgba(243,229,200,.18);color:#f3e5c8}
+  .section-heading h2::after{
+    content:"";
+    display:block;
+    width:52px;
+    height:3px;
+    margin-top:6px;
+    border-radius:99px;
+    background:linear-gradient(90deg,var(--channel-gold),transparent);
+  }
+
+  /* الجداول والنماذج */
+  thead th{
+    background:linear-gradient(180deg,#e9f2ec,#ddebe2);
+    color:var(--channel-teal);
+    border-bottom:2px solid rgba(184,134,47,.55);
+  }
+  tbody tr:hover td{background:rgba(250,246,236,.75)}
+  html[data-saad-theme=dark] tbody tr:hover td{background:#20373b}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+  select,textarea{border-radius:12px}
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--channel-gold);
+    box-shadow:0 0 0 3px rgba(184,134,47,.22);
+    outline:none;
+  }
+  button{transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  button:not(:disabled):hover{box-shadow:0 8px 18px -10px rgba(12,74,66,.6)}
+  button:not(:disabled):active{transform:translateY(1px)}
+  .primary,.install-button,#reserveGate button,.exam-gate button{
+    background:linear-gradient(145deg,var(--channel-teal-bright),var(--channel-teal));
+    border-color:var(--channel-teal);
+  }
+
+  .quick-access{background:rgba(255,255,255,.72);border-color:rgba(184,134,47,.35)}
+  html[data-saad-theme=dark] .quick-access{background:#17262a!important}
+  footer,.foot{border-top:2px solid var(--channel-gold-soft)}
+
+  /* شريط تمرير هادئ بهوية القناة */
+  *{scrollbar-width:thin;scrollbar-color:rgba(18,99,86,.45) transparent}
+
+  @media(max-width:620px){
+    .hero::after{font-size:6.5rem;top:-.5rem}
+    header::after{font-size:6rem;inset-inline-end:.5rem}
+    .card{border-radius:18px}
+    .panel{border-radius:16px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    button{transition:none}
+    button:not(:disabled):active{transform:none}
+  }
+}
