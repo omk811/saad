@@ -25,8 +25,9 @@
   }
   html[data-saad-theme=dark] body{background:#101c20!important}
 
-  ::selection{background:rgba(184,134,47,.35)}
-  :focus-visible{outline:3px solid var(--channel-gold);outline-offset:3px}
+  ::selection{background:rgba(184,134,47,.35);color:#102c30}
+  html[data-saad-theme=dark] ::selection{background:rgba(184,134,47,.5);color:#ffffff}
+  :focus-visible{outline:3px solid #8a5f14;outline-offset:3px}
 
   /* الشريط العلوي والهوية */
   .topbar-wrap{
@@ -38,29 +39,39 @@
     box-shadow:0 0 0 2px var(--channel-cream),0 0 0 4px var(--channel-gold),0 10px 20px -8px rgba(12,74,66,.55);
   }
   .brand-dot{color:var(--channel-gold)}
+  html[data-saad-theme=dark] .brand-dot{color:#eac487}
+  /* تباعد الحروف يفكّ اتصال الحروف العربية في العناوين */
+  header h1,.hero h1,.brand-name{letter-spacing:0}
 
-  /* ترويسات الصفحات الداخلية */
-  header{
+  /* ترويسات الصفحات الداخلية الداكنة فقط؛ ترويسة .hero لها قواعدها أدناه
+     حتى لا يقع نص داكن على خلفية داكنة أو العكس */
+  header:not(.hero){
     position:relative;
     isolation:isolate;
     overflow:hidden;
     background:linear-gradient(135deg,var(--channel-teal) 0%,var(--channel-teal-bright) 72%,#177a68 100%);
     border-bottom:3px solid var(--channel-gold);
   }
-  header::after{
+  header:not(.hero)::after{
     content:"ض";
     position:absolute;
     inset-inline-end:1.5rem;
+    inset-inline-start:auto;
     top:50%;
     transform:translateY(-54%);
+    width:auto;
+    height:auto;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
     font-size:clamp(7rem,16vw,12rem);
     font-weight:800;
     line-height:1;
-    color:rgba(243,229,200,.13);
+    color:rgba(243,229,200,.10);
     pointer-events:none;
     z-index:-1;
   }
-  html[data-saad-theme=dark] header{
+  html[data-saad-theme=dark] header:not(.hero){
     background:linear-gradient(135deg,#0d2f2b,#123f39);
   }
 
@@ -70,22 +81,43 @@
     content:"ض";
     position:absolute;
     inset-inline-end:0;
+    inset-inline-start:auto;
     top:-1.5rem;
+    width:auto;
+    height:auto;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
     font-size:clamp(8rem,18vw,13rem);
     font-weight:800;
     line-height:1;
-    color:rgba(184,134,47,.10);
+    color:rgba(184,134,47,.08);
     pointer-events:none;
     z-index:-1;
   }
+  header.hero:not(.shell)::after,section.hero::after{color:rgba(243,229,200,.10)}
   .hero-eyebrow{
     background:var(--channel-gold-soft);
     color:#6c4b1b;
     border:1px solid rgba(184,134,47,.35);
   }
   html[data-saad-theme=dark] .hero-eyebrow{background:#403322;color:#f2ca87}
-  .hero h1{color:var(--channel-teal)}
-  html[data-saad-theme=dark] .hero h1{color:#e4efec}
+  /* ترويسة البوابة الفاتحة (.shell.hero): نص داكن على الكريمي */
+  .shell.hero h1{color:var(--channel-teal);line-height:1.55}
+  .shell.hero p{color:#43595c}
+  html[data-saad-theme=dark] .shell.hero h1{color:#e4efec}
+  html[data-saad-theme=dark] .shell.hero p{color:#aec5bf}
+  /* الترويسات الداكنة (اجتماعات/سجلات/احتياط): خلفية هوية داكنة ونص أبيض واضح */
+  header.hero:not(.shell),section.hero{
+    background:linear-gradient(135deg,var(--channel-teal),var(--channel-teal-bright));
+    color:#ffffff;
+  }
+  header.hero:not(.shell) h1,section.hero h1{color:#ffffff;line-height:1.55}
+  header.hero:not(.shell) p,section.hero p{color:#e8f3ee;opacity:1}
+  html[data-saad-theme=dark] header.hero:not(.shell),
+  html[data-saad-theme=dark] section.hero{
+    background:linear-gradient(135deg,#0d2f2b,#123f39);
+  }
 
   /* البطاقات واللوحات */
   .card,.panel,.exam-gate,#reserveGate .gate-card,.date,.quick-access,.school-dashboard article{
@@ -95,6 +127,7 @@
   .card{border-block-start:3px solid rgba(184,134,47,.45)}
   .card:hover{border-block-start-color:var(--channel-gold)}
   .card.featured{
+    isolation:isolate;
     background:linear-gradient(150deg,var(--channel-teal-bright),var(--channel-teal) 78%);
     border-color:var(--channel-teal);
     border-block-start-color:var(--channel-gold);
@@ -107,8 +140,9 @@
     font-size:7.5rem;
     font-weight:800;
     line-height:1;
-    color:rgba(243,229,200,.14);
+    color:rgba(243,229,200,.10);
     pointer-events:none;
+    z-index:-1;
   }
   .card-icon{
     background:var(--channel-gold-soft);
@@ -147,6 +181,7 @@
   .primary,.install-button,#reserveGate button,.exam-gate button{
     background:linear-gradient(145deg,var(--channel-teal-bright),var(--channel-teal));
     border-color:var(--channel-teal);
+    color:#ffffff;
   }
 
   .quick-access{background:rgba(255,255,255,.72);border-color:rgba(184,134,47,.35)}
@@ -158,7 +193,7 @@
 
   @media(max-width:620px){
     .hero::after{font-size:6.5rem;top:-.5rem}
-    header::after{font-size:6rem;inset-inline-end:.5rem}
+    header:not(.hero)::after{font-size:6rem;inset-inline-end:.5rem}
     .card{border-radius:18px}
     .panel{border-radius:16px}
   }
