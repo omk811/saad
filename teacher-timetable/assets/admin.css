@@ -1,0 +1,36 @@
+/* بوابة سعد — واجهة المشرفين */
+.admin-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0;padding:12px 14px;border:1px solid #c9d8cf;border-radius:14px;background:#f3f8f4;color:#173b34}
+.admin-identity{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.admin-role{display:inline-block;padding:3px 10px;border-radius:999px;background:#125c50;color:#fff;font-size:.86rem}
+.admin-save-state{color:#52665e;font-weight:600}
+.admin-bar .actions{margin:0}
+.admin-toast{position:fixed;inset-inline:16px;bottom:16px;z-index:100000;max-width:640px;margin:auto;padding:13px 16px;border-radius:13px;background:#173b34;color:#fff;box-shadow:0 14px 42px #0004;line-height:1.7}
+.admin-toast[hidden]{display:none!important}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.admin-checks{display:flex;gap:14px;flex-wrap:wrap;padding:8px 0}
+.admin-checks label{display:flex;align-items:center;gap:6px;font-weight:600}
+.admin-checks input{width:20px;height:20px}
+.admin-table-wrap{overflow:auto;border-radius:12px}
+.admin-table-wrap table{min-width:720px}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.admin-actions button,.admin-bar button{min-height:44px}
+.admin-dialog{width:min(560px,calc(100% - 28px));border:1px solid #c9d8cf;border-radius:18px;padding:22px;background:#fff;color:#173b34;box-shadow:0 20px 60px #0004}
+.admin-dialog::backdrop{background:#0b2025a6}
+.admin-dialog label{display:block;font-weight:700;margin:12px 0 6px}
+.admin-dialog input,.admin-dialog select{width:100%;min-height:46px;padding:10px;border:1px solid #b9cbc3;border-radius:10px;font:inherit;background:#fff;color:#173b34}
+.admin-note{line-height:1.8;color:#52665e}
+body.admin-view-only .admin-edit-only{display:none!important}
+@media(max-width:640px){
+ .admin-bar{align-items:stretch}.admin-bar .actions{width:100%}.admin-bar button{flex:1}
+ #daily .tablewrap{overflow:visible}
+ #daily table,#daily thead,#daily tbody,#daily tr,#daily td{display:block;width:100%}
+ #daily thead{display:none}
+ #daily tr{margin:0 0 12px;padding:10px;border:1px solid #d7e2dc;border-radius:14px;background:#fff}
+ #daily td{border:0!important;padding:7px 4px!important;text-align:right!important;font-size:1rem!important}
+ #daily td:nth-child(1){font-weight:800;color:#125c50}
+ #daily td:nth-child(9){display:none}
+ #daily select,#daily input{min-height:46px;font-size:1rem}
+ #daily .del{min-width:46px;min-height:46px}
+ .tabs .tab{flex:1;min-height:48px}
+}
+@media print{.admin-bar,.admin-toast,.admin-dialog{display:none!important}}

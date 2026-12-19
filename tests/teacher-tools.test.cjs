@@ -91,6 +91,6 @@ test('displayed pages load teacher tools while archived services stay hidden', (
   assert.equal(cachePolicy('teacher-timetable/assets/teacher-tools.css'),'asset');
   assert.equal(cachePolicy('reserve.html'),'none');
   assert.equal(cachePolicy('exam-planner.html'),'none');
-  assert.match(read('sw.js'),/v5-20261219/);
+  assert.match(read('sw.js'),/v6-20261219admin1/);
   assert.match(read('index.html'),/تحديثات ١٩ ديسمبر ٢٠٢٦/);
 });
