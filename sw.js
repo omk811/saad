@@ -1,9 +1,9 @@
 /* SAAD: cache public assets only. */
-const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v5-20261219';
+const PREFIX='saad-portal-', CACHE_NAME=PREFIX+'v6-20261219admin1';
 function cachePolicy(path,search=''){
  if(['','index.html','teacher-timetable/teachers.html','teacher-timetable/students.html'].includes(path)&&!search)return 'network';
  if(/^teacher-timetable\/assets\/timetable-[0-9-]+\.json$/.test(path))return 'network';
- if(/^(?:teacher-timetable\/assets\/(?:portal|theme|appearance|design|site|school-times|config|dashboard|release|print-a4|lesson-alerts|teacher-tools|meeting-data|subjects)\.(?:js|css)|teacher-timetable\/assets\/fonts\/[\w-]+\.woff2|pwa\/(?:install\.js|icon-\d+\.png)|manifest\.webmanifest)$/.test(path))return 'asset';
+ if(/^(?:teacher-timetable\/assets\/(?:portal|theme|appearance|design|site|school-times|config|dashboard|release|print-a4|lesson-alerts|teacher-tools|admin|meeting-data|subjects)\.(?:js|css)|teacher-timetable\/assets\/fonts\/[\w-]+\.woff2|pwa\/(?:install\.js|icon-\d+\.png)|manifest\.webmanifest)$/.test(path))return 'asset';
  return 'none';
 }
 if(typeof module!=='undefined')module.exports={cachePolicy};

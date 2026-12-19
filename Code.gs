@@ -25,7 +25,7 @@ function doGet(e){
     if(a==='attendance')return attendancePage_();
     if(a==='readinessPublic')return out({ok:true,...readinessPublic_(e.parameter)});
     if(a==='schoolChangesPublic')return out({ok:true,...schoolChangesPublic_(e.parameter)});
-    if(a==='ping')return out({ok:true,version:'20261204r4',attendancePinRequired:true});
+    if(a==='ping')return out({ok:true,version:'20261219-admin1',attendancePinRequired:true});
     if(a==='subjects')return out({ok:true,subjects:getSubjects()});
     if(a==='now')return out({ok:true,...serverNow()});
     if(a==='teachers'||a==='timetable'||a==='records'||a==='bootstrap'){
@@ -34,7 +34,232 @@ function doGet(e){
     return out({ok:false,error:'إجراء غير معروف'});
   }catch(x){return out({ok:false,error:x.message})}
 }
-function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(20000);try{const d=JSON.parse(e.postData.contents||'{}');let r;if(d.action==='examPlannerOpen'){verifySubjectAdmin_(d);return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent()});}else if(d.action==='examPlannerLoad'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerLoad_()});}else if(d.action==='examPlannerSave'){verifySubjectAdmin_(d);return out({ok:true,...examPlannerSave_(d)});}else if(d.action==='reserveBootstrap'){verifySubjectAdmin_(d);r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow()};}else if(d.action==='saveDay'){verifySubjectAdmin_(d);r=saveDay(d);}else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}else if(d.action==='updateTeacher'){verifySubjectAdmin_(d);r=updateTeacher(d);}else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}else if(d.action==='schoolTodaySwapOptions'){r=schoolTodaySwapOptions_(d);}else if(d.action==='schoolTodaySwapPublish'){r=schoolTodaySwapPublish_(d);}else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}else if(d.action==='startCycle'){verifySubjectAdmin_(d);r=startCycle(d);}else throw Error('إجراء غير معروف');SpreadsheetApp.flush();return out({ok:true,...r})}catch(x){return out({ok:false,error:x.message})}finally{lock.releaseLock()}}
+function doPost(e){
+  const lock=LockService.getScriptLock();lock.waitLock(20000);
+  try{
+    const d=JSON.parse(e.postData.contents||'{}');let r;
+    if(d.action==='adminLogin'){r=adminLogin_(d);}
+    else if(d.action==='adminLogout'){r=adminLogout_(d);}
+    else if(d.action==='adminMe'){const p=authenticateAdmin_(d,null,'view','adminMe');r={principal:publicPrincipal_(p)};}
+    else if(d.action==='adminUsersList'){const p=authenticateAdmin_(d,'users','edit','adminUsersList');r={users:adminUsersList_()};}
+    else if(d.action==='adminUserSave'){const p=authenticateAdmin_(d,'users','edit','adminUserSave');r=adminUserSave_(d,p);}
+    else if(d.action==='adminUserDelete'){const p=authenticateAdmin_(d,'users','edit','adminUserDelete');r=adminUserDelete_(d,p);}
+    else if(d.action==='adminAuditList'){const p=authenticateAdmin_(d,'audit','view','adminAuditList');r={audit:adminAuditList_(d)};}
+    else if(d.action==='examPlannerOpen'){const p=authenticateAdmin_(d,'exam','view','examPlannerOpen');const meta=examPlannerMeta_();auditAdmin_(p,'exam','فتح المنظّم',String(meta.revision||''),'فتح بوابة منظّم المراقبة','ناجح');return out({ok:true,html:HtmlService.createHtmlOutputFromFile('ExamPlanner').getContent(),principal:publicPrincipal_(p),examMeta:meta});}
+    else if(d.action==='examPlannerLoad'){const p=authenticateAdmin_(d,'exam','view','examPlannerLoad');r={...examPlannerLoad_(),principal:publicPrincipal_(p)};}
+    else if(d.action==='examPlannerSave'){const p=authenticateAdmin_(d,'exam','edit','examPlannerSave');r={...examPlannerSave_(d,p),principal:publicPrincipal_(p)};}
+    else if(d.action==='examPlannerApprove'){const p=authenticateAdmin_(d,'exam','edit','examPlannerApprove');r={...examPlannerApprove_(d,p),principal:publicPrincipal_(p)};}
+    else if(d.action==='reserveBootstrap'){const p=authenticateAdmin_(d,'reserve','view','reserveBootstrap');r={teachers:getTeachers(),timetable:getTimetable(),records:getRecords(),cycles:getCycles(),serverNow:serverNow(),principal:publicPrincipal_(p),reserveRevisions:reserveRevisions_()};}
+    else if(d.action==='saveDay'){const p=authenticateAdmin_(d,'reserve','edit','saveDay');r={...saveDay(d,p),principal:publicPrincipal_(p)};}
+    else if(d.action==='saveSubject'){verifySubjectAdmin_(d);r=saveSubject(d);}
+    else if(d.action==='saveSubjectAll'){verifySubjectAdmin_(d);r=saveSubjectAll(d);}
+    else if(d.action==='studentsQuery'){verifyStudentAdmin_(d);r=studentsQuery_(d);}
+    else if(d.action==='studentUpdate'){verifyStudentAdmin_(d);r=studentUpdate_(d);}
+    else if(d.action==='studentsImport'){verifyStudentAdmin_(d);r=studentsImport_(d);}
+    else if(d.action==='guardianVisitSave'){verifyStudentAdmin_(d);r=guardianVisitSave_(d);}
+    else if(d.action==='guardianVisitRecent'){verifyStudentAdmin_(d);r=guardianVisitRecent_(d);}
+    else if(d.action==='updateTeacher'){const p=authenticateAdmin_(d,'reserve','edit','updateTeacher');r={...updateTeacher(d),principal:publicPrincipal_(p)};auditAdmin_(p,'reserve','تعديل معلم/نصاب',String(d.name||''),'نصاب تدريسي: '+String(d.base),'ناجح');}
+    else if(d.action==='readinessPublish'){verifySubjectAdmin_(d);r=readinessPublish_(d);}
+    else if(d.action==='readinessWithdraw'){verifySubjectAdmin_(d);r=readinessWithdraw_(d);}
+    else if(d.action==='schoolTodaySwapOptions'){r=schoolTodaySwapOptions_(d);}
+    else if(d.action==='schoolTodaySwapPublish'){r=schoolTodaySwapPublish_(d);}
+    else if(d.action==='schoolPreviewSwap'){verifySubjectAdmin_(d);r=schoolPreviewSwap_(d);}
+    else if(d.action==='schoolPublishChange'){verifySubjectAdmin_(d);r=schoolPublishChange_(d);}
+    else if(d.action==='schoolMeetingCheck'){verifySubjectAdmin_(d);r=schoolMeetingCheck_(d);}
+    else if(d.action==='schoolProgress'){verifySubjectAdmin_(d);r=schoolProgress_(d);}
+    else if(d.action==='startCycle'){const p=authenticateAdmin_(d,'reserve','edit','startCycle');r={...startCycle(d),principal:publicPrincipal_(p)};auditAdmin_(p,'reserve','بدء دورة احتياط','','بدء دورة جديدة','ناجح');}
+    else throw Error('إجراء غير معروف');
+    SpreadsheetApp.flush();return out({ok:true,...r});
+  }catch(x){return out({ok:false,error:x.message})}
+  finally{lock.releaseLock()}
+}
+
+/* حسابات المشرفين والصلاحيات والتدقيق — لا تُحفظ الرموز صريحة أبدًا */
+const ADMIN_USERS_TAB_='المشرفون';
+const ADMIN_AUDIT_TAB_='سجل التدقيق الإداري';
+const RESERVE_REVISIONS_TAB_='إصدارات الاحتياط';
+const EXAM_APPROVAL_TAB_='اعتماد المراقبة';
+const ADMIN_SESSION_TTL_=1800;
+function adminNow_(){return Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd HH:mm:ss')}
+function adminSheet_(name,headers){
+  const book=ss();let tab=book.getSheetByName(name);
+  if(!tab){tab=book.insertSheet(name);tab.getRange(1,1,1,headers.length).setValues([headers]);if(tab.setFrozenRows)tab.setFrozenRows(1);return tab;}
+  if(String(tab.getRange(1,1).getValue()||'')!==headers[0])throw Error('توجد ورقة بالاسم «'+name+'» ذات بنية مختلفة؛ لم تُمس بياناتها.');
+  return tab;
+}
+function adminRows_(tab){const last=tab.getLastRow();if(last<=1)return[];return tab.getRange(2,1,last-1,tab.getMaxColumns?Math.min(tab.getMaxColumns(),12):12).getValues();}
+function appendAdminRow_(tab,row){tab.getRange(tab.getLastRow()+1,1,1,row.length).setValues([row]);}
+function sha256Hex_(value){
+  const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value||''),Utilities.Charset.UTF_8);
+  return bytes.map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function passwordHash_(salt,password){
+  let value=String(salt)+':'+String(password);
+  for(let i=0;i<1000;i++)value=sha256Hex_(value+':'+salt);
+  return value;
+}
+function constantTextEqual_(a,b){
+  a=String(a||'');b=String(b||'');let diff=a.length^b.length;
+  for(let i=0;i<Math.max(a.length,b.length);i++)diff|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);
+  return diff===0;
+}
+function cleanAdminText_(value,max){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max||120);}
+function auditAdmin_(principal,service,action,target,summary,result){
+  try{
+    const tab=adminSheet_(ADMIN_AUDIT_TAB_,['الوقت','المشرف','اسم المستخدم','الدور','الخدمة','الإجراء','المستهدف','ملخص آمن','النتيجة']);
+    appendAdminRow_(tab,[adminNow_(),cleanAdminText_(principal&&principal.displayName,80),cleanAdminText_(principal&&principal.username,60),cleanAdminText_(principal&&principal.role,30),cleanAdminText_(service,30),cleanAdminText_(action,80),cleanAdminText_(target,120),cleanAdminText_(summary,240),cleanAdminText_(result,40)]);
+    return true;
+  }catch(_){return false;}
+}
+function publicPrincipal_(p){return p?{username:p.username,displayName:p.displayName,role:p.role,scopes:p.scopes.slice()}:null;}
+function ownerPrincipal_(){return{username:'owner',displayName:'المالك',role:'owner',scopes:['reserve','exam','users','audit']};}
+function parseScopes_(value){
+  const allowed=['reserve','exam','users','audit'];
+  return [...new Set(String(value||'').split(',').map(x=>x.trim()).filter(x=>allowed.includes(x)))];
+}
+function adminUsers_(){
+  const tab=adminSheet_(ADMIN_USERS_TAB_,['اسم المستخدم','الاسم الظاهر','الدور','النطاقات','الملح','تجزئة الرمز','نشط','أُنشئ','حُدّث','آخر دخول']);
+  return adminRows_(tab).map((r,i)=>({row:i+2,username:String(r[0]||''),displayName:String(r[1]||''),role:String(r[2]||''),scopes:parseScopes_(r[3]),salt:String(r[4]||''),hash:String(r[5]||''),active:String(r[6])==='نعم'||r[6]===true,createdAt:String(r[7]||''),updatedAt:String(r[8]||''),lastLogin:String(r[9]||'')})).filter(u=>u.username);
+}
+function principalFromUser_(u){return{username:u.username,displayName:u.displayName||u.username,role:u.role,scopes:u.role==='owner'?['reserve','exam','users','audit']:u.scopes};}
+function canAdmin_(p,service,level){
+  if(!p)return false;
+  if(p.role==='owner')return true;
+  if(!service)return true;
+  if(service==='users'||service==='audit')return false;
+  if(!p.scopes.includes(service))return false;
+  return level==='view'||p.role==='editor';
+}
+function sessionPrincipal_(token){
+  if(!token)return null;
+  const cache=CacheService.getScriptCache();
+  const raw=cache.get('saad_admin_session_'+sha256Hex_(token));
+  if(!raw)return null;
+  let data;try{data=JSON.parse(raw);}catch(_){return null;}
+  if(!data||Number(data.expires)<=Date.now()){cache.remove('saad_admin_session_'+sha256Hex_(token));return null;}
+  if(data.username==='owner')return ownerPrincipal_();
+  const user=adminUsers_().find(u=>u.username===data.username&&u.active);
+  return user?principalFromUser_(user):null;
+}
+function authenticateAdmin_(d,service,level,action){
+  let principal=null;
+  if(d&&d.sessionToken)principal=sessionPrincipal_(String(d.sessionToken));
+  else if(d&&d.adminKey){verifySubjectAdmin_(d);principal=ownerPrincipal_();}
+  if(!principal)throw Error('انتهت جلسة المشرف أو لم يتم تسجيل الدخول. سجّل الدخول مجددًا.');
+  if(!canAdmin_(principal,service,level)){
+    auditAdmin_(principal,service||'admin','رفض صلاحية',action||'','حاول تنفيذ إجراء خارج صلاحياته','مرفوض');
+    throw Error('ليست لديك صلاحية تنفيذ هذا الإجراء.');
+  }
+  return principal;
+}
+function createAdminSession_(principal){
+  const token=Utilities.getUuid()+'-'+Utilities.getUuid();
+  CacheService.getScriptCache().put('saad_admin_session_'+sha256Hex_(token),JSON.stringify({username:principal.username,expires:Date.now()+ADMIN_SESSION_TTL_*1000}),ADMIN_SESSION_TTL_);
+  return token;
+}
+function adminLogin_(d){
+  if(d.mode==='owner'||d.adminKey){
+    try{verifySubjectAdmin_(d);}catch(e){auditAdmin_({username:'owner',displayName:'المالك',role:'owner'},'admin','دخول مالك فاشل','','رمز مالك غير مقبول','فاشل');throw e;}
+    const principal=ownerPrincipal_();const token=createAdminSession_(principal);
+    auditAdmin_(principal,'admin','دخول مالك','','دخول ناجح بالرمز الإداري القائم','ناجح');
+    return{sessionToken:token,principal:publicPrincipal_(principal),expiresIn:ADMIN_SESSION_TTL_};
+  }
+  const username=cleanAdminText_(d.username,60),password=String(d.password||'');
+  const cache=CacheService.getScriptCache(),failKey='saad_admin_login_fail_'+sha256Hex_(username.toLowerCase());
+  const attempts=Number(cache.get(failKey)||0);
+  if(attempts>=8)throw Error('تم تجاوز عدد محاولات الدخول مؤقتًا. انتظر 10 دقائق ثم أعد المحاولة.');
+  const user=adminUsers_().find(u=>u.username===username);
+  const ok=!!user&&user.active&&password.length>=10&&constantTextEqual_(passwordHash_(user.salt,password),user.hash);
+  if(!ok){
+    cache.put(failKey,String(attempts+1),600);
+    auditAdmin_({username:username||'غير معروف',displayName:username||'غير معروف',role:''},'admin','دخول مشرف فاشل',username,'بيانات دخول غير مقبولة','فاشل');
+    throw Error('اسم المستخدم أو الرمز الشخصي غير صحيح، أو الحساب معطّل.');
+  }
+  cache.remove(failKey);
+  const tab=adminSheet_(ADMIN_USERS_TAB_,['اسم المستخدم','الاسم الظاهر','الدور','النطاقات','الملح','تجزئة الرمز','نشط','أُنشئ','حُدّث','آخر دخول']);
+  tab.getRange(user.row,10).setValue(adminNow_());
+  const principal=principalFromUser_(user),token=createAdminSession_(principal);
+  auditAdmin_(principal,'admin','دخول مشرف','','دخول ناجح بحساب فردي','ناجح');
+  return{sessionToken:token,principal:publicPrincipal_(principal),expiresIn:ADMIN_SESSION_TTL_};
+}
+function adminLogout_(d){
+  let principal=null;
+  try{principal=d&&d.sessionToken?sessionPrincipal_(String(d.sessionToken)):null;}catch(_){}
+  if(d&&d.sessionToken)CacheService.getScriptCache().remove('saad_admin_session_'+sha256Hex_(String(d.sessionToken)));
+  if(principal)auditAdmin_(principal,'admin','قفل/خروج','','أنهى جلسة المشرف','ناجح');
+  return{loggedOut:true};
+}
+function adminUsersList_(){
+  return adminUsers_().map(u=>({username:u.username,displayName:u.displayName,role:u.role,scopes:u.scopes,active:u.active,createdAt:u.createdAt,updatedAt:u.updatedAt,lastLogin:u.lastLogin}));
+}
+function validateAdminUserInput_(d,isNew){
+  const username=cleanAdminText_(d.username,60),displayName=cleanAdminText_(d.displayName,80),role=String(d.role||'');
+  if(!/^[A-Za-z0-9_.\-\u0600-\u06FF]{3,60}$/.test(username))throw Error('اسم المستخدم يجب أن يكون 3 أحرف فأكثر دون مسافات.');
+  if(username==='owner')throw Error('اسم المستخدم owner محجوز للمالك.');
+  if(!displayName)throw Error('الاسم الظاهر مطلوب.');
+  if(!['owner','editor','viewer'].includes(role))throw Error('اختر دورًا صحيحًا.');
+  let scopes=Array.isArray(d.scopes)?parseScopes_(d.scopes.join(',')):parseScopes_(d.scopes);
+  if(role==='owner')scopes=['reserve','exam','users','audit'];
+  else scopes=scopes.filter(x=>x==='reserve'||x==='exam');
+  if(role!=='owner'&&!scopes.length)throw Error('اختر نطاق خدمة واحدًا على الأقل.');
+  const password=String(d.password||'');
+  if((isNew||password)&&password.length<10)throw Error('الرمز الشخصي يجب ألا يقل عن 10 أحرف.');
+  return{username,displayName,role,scopes,active:d.active!==false,password};
+}
+function adminUserSave_(d,principal){
+  const users=adminUsers_(),existing=users.find(u=>u.username===cleanAdminText_(d.username,60));
+  const input=validateAdminUserInput_(d,!existing);
+  if(existing&&existing.role==='owner'&&existing.active&&(input.role!=='owner'||!input.active)){
+    const otherOwners=users.filter(u=>u.username!==existing.username&&u.role==='owner'&&u.active).length;
+    if(!otherOwners)throw Error('لا يمكن تعطيل أو تخفيض آخر حساب مالك نشط.');
+  }
+  const tab=adminSheet_(ADMIN_USERS_TAB_,['اسم المستخدم','الاسم الظاهر','الدور','النطاقات','الملح','تجزئة الرمز','نشط','أُنشئ','حُدّث','آخر دخول']);
+  const now=adminNow_();
+  if(existing){
+    const salt=input.password?Utilities.getUuid():existing.salt;
+    const hash=input.password?passwordHash_(salt,input.password):existing.hash;
+    tab.getRange(existing.row,1,1,10).setValues([[input.username,input.displayName,input.role,input.scopes.join(','),salt,hash,input.active?'نعم':'لا',existing.createdAt||now,now,existing.lastLogin||'']]);
+    auditAdmin_(principal,'users',input.password?'إعادة تعيين رمز مشرف':(input.active?'تعديل حساب مشرف':'تعطيل حساب مشرف'),input.username,'الدور: '+input.role+'؛ النطاقات: '+input.scopes.join(', '),'ناجح');
+  }else{
+    const salt=Utilities.getUuid();
+    appendAdminRow_(tab,[input.username,input.displayName,input.role,input.scopes.join(','),salt,passwordHash_(salt,input.password),input.active?'نعم':'لا',now,now,'']);
+    auditAdmin_(principal,'users','إنشاء حساب مشرف',input.username,'الدور: '+input.role+'؛ النطاقات: '+input.scopes.join(', '),'ناجح');
+  }
+  return{users:adminUsersList_()};
+}
+function adminUserDelete_(d,principal){
+  const username=cleanAdminText_(d.username,60),users=adminUsers_(),existing=users.find(u=>u.username===username);
+  if(!existing)throw Error('حساب المشرف غير موجود.');
+  if(existing.role==='owner'&&existing.active&&!users.some(u=>u.username!==username&&u.role==='owner'&&u.active))throw Error('لا يمكن حذف آخر حساب مالك نشط.');
+  const tab=adminSheet_(ADMIN_USERS_TAB_,['اسم المستخدم','الاسم الظاهر','الدور','النطاقات','الملح','تجزئة الرمز','نشط','أُنشئ','حُدّث','آخر دخول']);
+  tab.deleteRow(existing.row);
+  auditAdmin_(principal,'users','حذف حساب مشرف',username,'حذف حساب المشرف','ناجح');
+  return{users:adminUsersList_()};
+}
+function adminAuditList_(d){
+  const tab=adminSheet_(ADMIN_AUDIT_TAB_,['الوقت','المشرف','اسم المستخدم','الدور','الخدمة','الإجراء','المستهدف','ملخص آمن','النتيجة']);
+  const service=cleanAdminText_(d.service,30),query=cleanAdminText_(d.query,80).toLowerCase(),date=cleanAdminText_(d.date,10);
+  return adminRows_(tab).map(r=>({time:String(r[0]||''),displayName:String(r[1]||''),username:String(r[2]||''),role:String(r[3]||''),service:String(r[4]||''),action:String(r[5]||''),target:String(r[6]||''),summary:String(r[7]||''),result:String(r[8]||'')}))
+    .filter(x=>(!service||x.service===service)&&(!date||x.time.startsWith(date))&&(!query||JSON.stringify(x).toLowerCase().includes(query)))
+    .slice(-500).reverse();
+}
+function reserveRevisionRows_(){
+  const tab=adminSheet_(RESERVE_REVISIONS_TAB_,['التاريخ','الإصدار','آخر حفظ','حفظ بواسطة','عدد الحصص']);
+  return{tab,rows:adminRows_(tab).map((r,i)=>({row:i+2,date:fmt(r[0]),revision:Number(r[1])||0,updatedAt:String(r[2]||''),updatedBy:String(r[3]||''),count:Number(r[4])||0})).filter(x=>x.date)};
+}
+function reserveRevisions_(){
+  const out={};for(const x of reserveRevisionRows_().rows)out[x.date]={revision:x.revision,updatedAt:x.updatedAt,updatedBy:x.updatedBy,count:x.count};return out;
+}
+function reserveRevisionFor_(date){
+  return reserveRevisionRows_().rows.find(x=>x.date===date)||{date,revision:0,updatedAt:'',updatedBy:'',count:0};
+}
+function bumpReserveRevision_(date,principal,count){
+  const data=reserveRevisionRows_(),existing=data.rows.find(x=>x.date===date),revision=(existing?existing.revision:0)+1,now=adminNow_(),by=principal?principal.displayName:'المالك';
+  const row=[date,revision,now,by,count];
+  if(existing)data.tab.getRange(existing.row,1,1,5).setValues([row]);else appendAdminRow_(data.tab,row);
+  return{revision,updatedAt:now,updatedBy:by,count};
+}
+
 function serverNow(){const n=new Date(),date=Utilities.formatDate(n,TZ,'yyyy-MM-dd'),dow=+Utilities.formatDate(n,TZ,'u');const days={1:'الإثنين',2:'الثلاثاء',3:'الأربعاء',4:'الخميس',5:'الجمعة',6:'السبت',7:'الأحد'};return{date,day:days[dow],time:Utilities.formatDate(n,TZ,'HH:mm:ss'),timezone:TZ}}
 function getTeachers(){
   const rows=sheet(SH.teachers).getDataRange().getValues();
@@ -117,14 +342,19 @@ function hardValidate(r,teachers,tt,usedBeforeDay,batchNames,absentNames){
   batchNames.set(r.reserve,dailyCount+1);
   batchNames.set(slotKey,true);
 }
-function saveDay(d){if(!d.date||!d.day)throw Error('التاريخ واليوم مطلوبان');const incoming=(d.records||[]).map(r=>({...r,date:d.date,day:d.day,period:+r.period}));const assigned=incoming.filter(r=>r.reserve);const all=getRecords(),teachers=getTeachers(),tt=getTimetable(),seen=new Map(),absentNames=new Set(incoming.map(r=>String(r.absent||'')).filter(Boolean));
+function saveDay(d,principal){if(!d.date||!d.day)throw Error('التاريخ واليوم مطلوبان');
+ const currentRevision=reserveRevisionFor_(d.date);
+ if(d.baseRevision!==undefined&&d.baseRevision!==null&&Number(d.baseRevision)!==currentRevision.revision){
+   auditAdmin_(principal||ownerPrincipal_(),'reserve','تعارض حفظ يوم',d.date,'الإصدار الأساسي '+String(d.baseRevision)+' والحالي '+currentRevision.revision,'مرفوض');
+   throw Error('تعارض: حفظ مشرف آخر نسخة أحدث لهذا اليوم (الإصدار '+currentRevision.revision+'). حدّث البيانات قبل الاعتماد؛ مسودتك المحلية لم تُحذف.');
+ }const incoming=(d.records||[]).map(r=>({...r,date:d.date,day:d.day,period:+r.period}));const assigned=incoming.filter(r=>r.reserve);const all=getRecords(),teachers=getTeachers(),tt=getTimetable(),seen=new Map(),absentNames=new Set(incoming.map(r=>String(r.absent||'')).filter(Boolean));
  const cycle=getCycles().filter(c=>c.start<=d.date&&(!c.end||d.date<=c.end)).sort((a,b)=>b.number-a.number)[0];
  const counts=new Map();
  for(const entry of all){
    if(!entry.reserve||entry.date===d.date||(cycle&&(entry.date<cycle.start||cycle.end&&entry.date>cycle.end)))continue;
    counts.set(entry.reserve,(counts.get(entry.reserve)||0)+1);
  }
- assigned.forEach(r=>hardValidate(r,teachers,tt,counts,seen,absentNames));const s=sheet(SH.records),v=s.getDataRange().getValues();s.getRange('G:G').setNumberFormat('@');for(let i=v.length-1;i>=1;i--)if(fmt(v[i][1])===d.date&&String(v[i][2])===d.day)s.deleteRow(i+1);if(incoming.length)s.getRange(s.getLastRow()+1,1,incoming.length,9).setValues(incoming.map(r=>[r.id||Utilities.getUuid(),new Date(r.date+'T12:00:00'),r.day,r.absent,r.period,r.reserve||'',r.className||'',new Date(),r.reserve?(r.exceptional?'استثنائي':''):'غير مسند - لا يوجد متاح']));return{records:getRecords(),teachers:getTeachers()}}
+ assigned.forEach(r=>hardValidate(r,teachers,tt,counts,seen,absentNames));const s=sheet(SH.records),v=s.getDataRange().getValues();s.getRange('G:G').setNumberFormat('@');for(let i=v.length-1;i>=1;i--)if(fmt(v[i][1])===d.date&&String(v[i][2])===d.day)s.deleteRow(i+1);if(incoming.length)s.getRange(s.getLastRow()+1,1,incoming.length,9).setValues(incoming.map(r=>[r.id||Utilities.getUuid(),new Date(r.date+'T12:00:00'),r.day,r.absent,r.period,r.reserve||'',r.className||'',new Date(),r.reserve?(r.exceptional?'استثنائي':''):'غير مسند - لا يوجد متاح']));const meta=bumpReserveRevision_(d.date,principal||ownerPrincipal_(),incoming.length);auditAdmin_(principal||ownerPrincipal_(),'reserve',incoming.length?'اعتماد/حفظ يوم احتياط':'مسح يوم احتياط معتمد',d.date,'عدد الحصص: '+incoming.length+'؛ المسندة: '+assigned.length+'؛ الإصدار: '+meta.revision,'ناجح');return{records:getRecords(),teachers:getTeachers(),reserveRevision:meta}}
 function startCycle(d){
   const tab=sheet(SH.cycles),cycles=getCycles(),active=cycles.find(x=>x.status==='نشطة');
   if(active){
@@ -770,8 +1000,32 @@ function examPlannerRead_(tab){
  const raw=tab.getRange(row,4,1,parts).getValues()[0].map(x=>{if(typeof x!=='string'||!x.startsWith('JSON:'))throw Error('بيانات الإصدار ناقصة');return x.slice(5)}).join('');
  return {revision,state:JSON.parse(raw),updated:String(updated)};
 }
-function examPlannerLoad_(){return examPlannerRead_(examPlannerSheet_());}
-function examPlannerSave_(d){
+function examApprovalRows_(){
+ const tab=adminSheet_(EXAM_APPROVAL_TAB_,['الوقت','الإصدار','الحالة','حفظ بواسطة','وقت الحفظ','اعتمد بواسطة','وقت الاعتماد','الإصدار المعتمد']);
+ return{tab,rows:adminRows_(tab).map(r=>({time:String(r[0]||''),revision:Number(r[1])||0,status:String(r[2]||''),savedBy:String(r[3]||''),savedAt:String(r[4]||''),approvedBy:String(r[5]||''),approvedAt:String(r[6]||''),approvedRevision:Number(r[7])||0}))};
+}
+function examPlannerMeta_(known){
+ let current=known;
+ if(!current){try{const read=examPlannerRead_(examPlannerSheet_());current={revision:read.revision,updated:read.updated||''};}catch(_){current={revision:0,updated:''};}}
+ let latest=null;try{const rows=examApprovalRows_().rows;latest=rows.length?rows[rows.length-1]:null;}catch(_){}
+ const approvedRevision=latest?latest.approvedRevision:0;
+ const approved=!!current.revision&&approvedRevision===current.revision;
+ return{revision:current.revision||0,updatedAt:(latest&&latest.revision===current.revision?latest.savedAt:current.updated)||'',savedBy:latest&&latest.revision===current.revision?latest.savedBy:'',status:approved?'approved':'draft',approvedRevision,approvedBy:approved?latest.approvedBy:'',approvedAt:approved?latest.approvedAt:''};
+}
+function examPlannerLoad_(){const read=examPlannerRead_(examPlannerSheet_());return{...read,examMeta:examPlannerMeta_(read)};}
+function examPlannerApprove_(d,principal){
+ const current=examPlannerRead_(examPlannerSheet_());
+ if(!current.revision)throw Error('لا توجد نسخة محفوظة لاعتمادها.');
+ if(Number(d.revision)!==current.revision){
+   auditAdmin_(principal,'exam','تعارض اعتماد مراقبة',String(d.revision||''),'الإصدار الحالي '+current.revision,'مرفوض');
+   throw Error('تعارض: توجد نسخة أحدث من منظّم المراقبة (الإصدار '+current.revision+'). استرجع آخر نسخة قبل الاعتماد.');
+ }
+ const before=examPlannerMeta_(current),now=adminNow_(),data=examApprovalRows_();
+ appendAdminRow_(data.tab,[now,current.revision,'معتمدة',before.savedBy||'',before.updatedAt||current.updated||'',principal.displayName,now,current.revision]);
+ auditAdmin_(principal,'exam','اعتماد منظّم المراقبة',String(current.revision),'اعتماد الإصدار الحالي','ناجح');
+ return{examMeta:examPlannerMeta_(current)};
+}
+function examPlannerSave_(d,principal){
  const state=d.state;
  if(!state||state.schema!==1||!state.settings||typeof state.settings!=='object'||!Array.isArray(state.history)||state.history.length>500||state.settings.nextExam!==true&&state.settings.nextExam!==false)throw Error('صيغة بيانات المنظّم غير صالحة');
  const keys=['teachers','rooms','schedule','absences','perRoom','minDays','maxDays','correction','control','students'];
@@ -782,11 +1036,15 @@ function examPlannerSave_(d){
  for(const t of r.teacherRows){if(r.rows.filter(day=>day.rooms.some(room=>room.monitors.includes(t.name))).length>r.max)throw Error('تجاوز الحد الأعلى للتكليف');}
  }
  const raw=JSON.stringify(state);if(raw.length>800000)throw Error('حجم النسخة أكبر من الحد المسموح');
- const tab=examPlannerSheet_(),current=examPlannerRead_(tab);if(!Number.isInteger(d.revision)||d.revision!==current.revision)throw Error('حُفظ إصدار أحدث من جهاز آخر. استرجع آخر نسخة أولًا قبل إجراء تعديل جديد.');
+ const tab=examPlannerSheet_(),current=examPlannerRead_(tab);if(!Number.isInteger(d.revision)||d.revision!==current.revision){auditAdmin_(principal||ownerPrincipal_(),'exam','تعارض حفظ مراقبة',String(d.revision),'الإصدار الحالي '+current.revision,'مرفوض');throw Error('حُفظ إصدار أحدث من جهاز آخر. استرجع آخر نسخة أولًا قبل إجراء تعديل جديد.');}
  const chunks=[];for(let i=0;i<raw.length;i+=20000)chunks.push('JSON:'+raw.slice(i,i+20000));
  const revision=current.revision+1,updated=Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd HH:mm:ss'),values=[revision,updated,chunks.length,...chunks];
  if(tab.getMaxColumns()<values.length)tab.insertColumnsAfter(tab.getMaxColumns(),values.length-tab.getMaxColumns());
- tab.getRange(tab.getLastRow()+1,1,1,values.length).setValues([values]);SpreadsheetApp.flush();return {revision,updated};
+ tab.getRange(tab.getLastRow()+1,1,1,values.length).setValues([values]);
+ const before=examPlannerMeta_(current),approval=examApprovalRows_();
+ appendAdminRow_(approval.tab,[updated,revision,'مسودة',principal?principal.displayName:'المالك',updated,before.approvedBy||'',before.approvedAt||'',before.approvedRevision||0]);
+ auditAdmin_(principal||ownerPrincipal_(),'exam','حفظ منظّم المراقبة',String(revision),'حفظ إصدار جديد؛ الحالة مسودة حتى الاعتماد','ناجح');
+ SpreadsheetApp.flush();return {revision,updated,examMeta:examPlannerMeta_({revision,updated})};
 }
 
 /* Daily swaps: public, same class, today only; existing dated change ledger. */

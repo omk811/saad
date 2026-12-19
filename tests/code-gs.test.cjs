@@ -169,8 +169,8 @@ test('exam planner private content requires the reserve admin key on POST',()=>{
 
 test('exam storage authenticated, revision-checked, append-only and round-trips chunks',()=>{
  const {sandbox}=loadCodeGs({SUBJECT_ADMIN_KEY:'StrongAdminKey2026!'});
- const rows=[];let tab=null;const mock={getLastRow:()=>rows.length,getMaxColumns:()=>26,setFrozenRows(){},insertColumnsAfter(){},getRange(r,c,n=1,m=1){return {getValue:()=>rows[r-1]?.[c-1],getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>rows[r-1+i]?.[c-1+j]??'')),setValues(v){v.forEach((line,i)=>{rows[r-1+i]??=[];line.forEach((x,j)=>rows[r-1+i][c-1+j]=x);});}}}};
- sandbox.ss=()=>({getSheetByName:()=>tab,insertSheet:()=>tab=mock});
+ const rows=[];const tabs=new Map();const makeTab=target=>({getLastRow:()=>target.length,getMaxColumns:()=>26,setFrozenRows(){},insertColumnsAfter(){},deleteRow(r){target.splice(r-1,1)},getRange(r,c,n=1,m=1){return {getValue:()=>target[r-1]?.[c-1],getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>target[r-1+i]?.[c-1+j]??'')),setValue(v){target[r-1]??=[];target[r-1][c-1]=v},setValues(v){v.forEach((line,i)=>{target[r-1+i]??=[];line.forEach((x,j)=>target[r-1+i][c-1+j]=x);});}}}});
+ sandbox.ss=()=>({getSheetByName:name=>tabs.get(name)||null,insertSheet:name=>{const target=name==='المراقبة الامتحانية'?rows:[];const tab=makeTab(target);tabs.set(name,tab);return tab;}});
  const call=(action,adminKey,extra={})=>JSON.parse(sandbox.doPost({postData:{contents:JSON.stringify({action,adminKey,...extra})}}).text);
  const key='StrongAdminKey2026!',settings={teachers:'x'.repeat(23000),rooms:'',schedule:'',absences:'',perRoom:'1',minDays:'2',maxDays:'4',correction:'',control:'',students:'30',nextExam:false},state={schema:1,settings,result:null,history:[]};
  assert.equal(call('examPlannerLoad','wrong').ok,false);assert.equal(rows.length,0);
