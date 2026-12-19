@@ -34,3 +34,43 @@ body.admin-view-only .admin-edit-only{display:none!important}
  .tabs .tab{flex:1;min-height:48px}
 }
 @media print{.admin-bar,.admin-toast,.admin-dialog{display:none!important}}
+/* تحديد الغائبين بمربعات صريحة تعمل باللمس */
+.absent-picker{margin-top:14px;padding:14px;border:1px solid #b9d2c7;border-radius:16px;background:#f7fbf8;color:#173b34}
+.absent-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.absent-picker-head label{margin:0;font-size:1.05rem}
+.absent-count{display:inline-flex;align-items:center;min-height:36px;padding:5px 13px;border-radius:999px;background:#125c50;color:#fff;font-weight:800}
+.absent-help{margin:8px 0;color:#52665e;line-height:1.75;font-size:.92rem}
+.absent-search-label{margin-top:10px}
+.absent-picker input[type=search],.absent-manual select{width:100%;min-height:50px;padding:11px 13px;border:1px solid #9db8ad;border-radius:11px;background:#fff;color:#173b34;font:inherit}
+.absent-picker-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.absent-picker-actions button{flex:1;min-height:48px}
+.absent-chips{display:flex;gap:7px;flex-wrap:wrap;min-height:42px;align-items:center;margin:8px 0;padding:8px;border:1px dashed #a9c2b8;border-radius:12px;background:#fff}
+.absent-chips-empty{color:#647a71}
+.absent-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 5px;border-radius:999px;background:#dcefe6;color:#0d4a3e;font-weight:700}
+.absent-chip-remove{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:#125c50;color:#fff;font-size:1.15rem;line-height:1}
+.absent-list{display:grid;gap:8px;max-height:340px;overflow:auto;padding:2px;scrollbar-gutter:stable}
+.absent-option{display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:9px 12px;border:1px solid #c4d8cf;border-radius:13px;background:#fff;color:#173b34;cursor:pointer;touch-action:manipulation}
+.absent-option:hover{border-color:#6fa18f;background:#f0f8f3}
+.absent-option.is-selected{border-color:#125c50;background:#dcefe6;box-shadow:inset 0 0 0 1px #125c50}
+.absent-option .absent-check{flex:0 0 auto;width:27px;height:27px;margin:0;accent-color:#125c50;cursor:pointer}
+.absent-option-name{flex:1;font-weight:800;line-height:1.55}
+.absent-option-lessons{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:#f3ead2;color:#6b4d12;font-size:.84rem;font-weight:700;white-space:nowrap}
+.absent-empty{margin:0;padding:18px;text-align:center;color:#647a71}
+.absent-manual{margin-top:12px}
+.absent-picker :disabled{cursor:not-allowed;opacity:.58}
+.absent-picker :focus-visible{outline:3px solid #b8842f;outline-offset:2px}
+html[data-saad-theme=dark] .absent-picker{background:#14272a!important;color:#e4efec!important;border-color:#49645f!important}
+html[data-saad-theme=dark] .absent-help,html[data-saad-theme=dark] .absent-chips-empty,html[data-saad-theme=dark] .absent-empty{color:#aec5bf!important}
+html[data-saad-theme=dark] .absent-chips,html[data-saad-theme=dark] .absent-option{background:#192a2e!important;color:#e4efec!important;border-color:#49645f!important}
+html[data-saad-theme=dark] .absent-option:hover{background:#24423c!important}
+html[data-saad-theme=dark] .absent-option.is-selected{background:#25473f!important;border-color:#87d6bb!important;box-shadow:inset 0 0 0 1px #87d6bb}
+html[data-saad-theme=dark] .absent-chip{background:#25473f!important;color:#d8f3e8!important}
+html[data-saad-theme=dark] .absent-option-lessons{background:#403322!important;color:#f2ca87!important}
+@media(max-width:640px){
+ .absent-picker{padding:12px}
+ .absent-list{max-height:46dvh}
+ .absent-option{min-height:60px;padding:10px}
+ .absent-option-lessons{white-space:normal;text-align:center}
+ .absent-picker-actions button{min-width:calc(50% - 4px)}
+}
+@media print{.absent-picker{display:none!important}}

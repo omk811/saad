@@ -95,7 +95,7 @@ body.reserve-locked main.app{display:none!important}
  #daily th:nth-child(2),#daily td:nth-child(2),#daily th:nth-child(5),#daily td:nth-child(5){print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 </style>
-<script src="teacher-timetable/assets/config.js?v=20261204"></script><link rel="stylesheet" href="teacher-timetable/assets/appearance.css?v=20261206"><script src="teacher-timetable/assets/appearance.js?v=20261206"></script><link rel="stylesheet" href="teacher-timetable/assets/design.css?v=20261218r2"><link rel="stylesheet" href="teacher-timetable/assets/admin.css?v=20261219admin1"><script src="teacher-timetable/assets/admin.js?v=20261219admin1"></script></head>
+<script src="teacher-timetable/assets/config.js?v=20261204"></script><link rel="stylesheet" href="teacher-timetable/assets/appearance.css?v=20261206"><script src="teacher-timetable/assets/appearance.js?v=20261206"></script><link rel="stylesheet" href="teacher-timetable/assets/design.css?v=20261218r2"><link rel="stylesheet" href="teacher-timetable/assets/admin.css?v=20261219absent1"><script src="teacher-timetable/assets/admin.js?v=20261219admin1"></script><script src="teacher-timetable/assets/absent-picker.js?v=20261219absent1"></script></head>
 <body class="reserve-locked"><div id="reserveGate" role="dialog" aria-modal="true" aria-label="دخول إدارة حصص الاحتياط"><form id="reserveLoginForm" class="gate-card"><h2>إدارة حصص الاحتياط</h2><p>دخول خاص بالمشرفين. اختر حسابك الفردي، أو دخول المالك بالرمز الإداري القائم للتهيئة والطوارئ.</p><label for="reserveLoginMode">نوع الدخول</label><select id="reserveLoginMode"><option value="supervisor">مشرف بحساب فردي</option><option value="owner">المالك</option></select><div id="reserveUsernameWrap"><label for="reserveUsername">اسم المستخدم</label><input id="reserveUsername" autocomplete="username"></div><label for="reserveAdminPassword" id="reservePasswordLabel">الرمز الشخصي</label><input type="password" id="reserveAdminPassword" autocomplete="current-password" required><button id="reserveLoginButton" type="submit">دخول آمن</button><div id="reserveLoginError" class="gate-error" role="alert"></div><p class="admin-note">لا يُحفظ الرمز أو توكن الجلسة على الجهاز بعد القفل. حسابات المشرفين تعمل بعد تحديث Apps Script.</p></form></div><main class="app">
 <section class="hero"><span class="brand-label">مدرسة سعد بن معاذ · إدارة اليوم الدراسي</span><h1>نظام توزيع حصص الاحتياط</h1><p>خطّط للاحتياط، راجع التكليفات، واعتمد جدول اليوم من مكان واحد.</p><nav class="hero-nav" aria-label="خدمات المدرسة"><a href="teacher-timetable/index.html">البوابة المدرسية ↗</a><a hidden data-archived-service="true" href="teacher-timetable/emergency.html">خطة الطوارئ ↗</a><a href="teacher-timetable/weekly.html">جداول المعلمين ↗</a></nav></section><div class="admin-bar no-print" id="reserveAdminBar"><div><div class="admin-identity"><span id="reservePrincipalName">المشرف</span><span class="admin-role" id="reservePrincipalRole"></span></div><div class="admin-save-state" id="reserveSaveState" role="status">جارٍ التحقق من حالة الحفظ…</div></div><div class="actions"><button type="button" class="secondary" id="refreshReserveData">تحديث البيانات</button><button type="button" class="secondary" id="lockReserve">قفل وخروج</button></div></div><div class="summary-strip no-print" aria-label="ملخص جدول اليوم"><div class="summary-item"><strong data-summary>0</strong><span>حصص الغياب</span></div><div class="summary-item"><strong data-summary>0</strong><span>حصص أُسندت</span></div><div class="summary-item"><strong data-summary>0</strong><span>بانتظار الإسناد</span></div></div>
 <nav class="tabs no-print">
@@ -110,7 +110,16 @@ body.reserve-locked main.app{display:none!important}
 </div>
 <div class="grid">
 <div class="card span4 daily-meta"><h3>بيانات اليوم</h3><div class="row"><div><label>اليوم</label><select id="day"></select></div><div><label>التاريخ</label><input id="date" type="date"></div></div>
-<label>المعلمون الغائبون (يمكن اختيار أكثر من واحد)</label><select id="absent" multiple size="6"></select>
+<div class="absent-picker" id="absentPicker">
+<div class="absent-picker-head"><label id="absentPickerLabel">المعلمون الغائبون</label><span class="absent-count" id="absentCount" role="status" aria-live="polite">المحدد: 0</span></div>
+<p class="absent-help">ضع علامة ✓ بجانب كل معلم غائب، أو انقر اسمه. يمكنك تحديد عدة معلمين ثم استخراج حصصهم مرة واحدة.</p>
+<label class="absent-search-label" for="absentSearch">بحث فوري بالاسم</label>
+<input id="absentSearch" type="search" placeholder="اكتب جزءًا من اسم المعلم" autocomplete="off">
+<div class="absent-picker-actions"><button type="button" class="secondary" id="selectVisibleAbsent">تحديد الظاهرين</button><button type="button" class="secondary" id="clearAbsentSelection">مسح التحديد</button></div>
+<div class="absent-chips" id="absentChips" aria-label="المعلمون المحددون"></div>
+<div class="absent-list" id="absentList" role="group" aria-labelledby="absentPickerLabel"></div>
+<div class="absent-manual"><label for="manualAbsent">معلم الحصة اليدوية</label><select id="manualAbsent"><option value="">حدّد معلمًا غائبًا أولًا</option></select><p class="absent-help">إذا حددت أكثر من معلم، اختر هنا صاحب الحصة اليدوية قبل إضافتها.</p></div>
+</div>
 <div class="row"><div><label>الحصة</label><select id="period"></select></div><div><label>الصف / الشعبة</label><input id="className" placeholder="مثال: 5/1"></div></div>
 <div class="actions"><button class="primary admin-edit-only" id="loadAbsent">استخراج حصص الغائبين</button><button class="secondary admin-edit-only" id="addAbs">إضافة حصة يدويًا</button></div>
 <p class="muted">عند اختيار المعلم الغائب تُستخرج حصصه تلقائيًا من الجدول المعتمد لليوم المحدد، ويمكن بعدها الحذف أو الإضافة والتعديل يدويًا.</p></div>
@@ -144,7 +153,7 @@ body.reserve-locked main.app{display:none!important}
 
 <script>
 const API_URL=(window.SaadConfig&&window.SaadConfig.API_URL)||'https://script.google.com/macros/s/AKfycbxaE54AYPy3XPTl7JUUw_nVEjA466BJqwZvwHfwPObBAxUuP_tfSZWgmbbne2xMsnxh/exec';
-let reserveAuth=null,reservePrincipal=null,reserveRevisions={},approvedSignatures={},undoStack=[],idleGuard=null,auditRows=[];
+let reserveAuth=null,reservePrincipal=null,reserveRevisions={},approvedSignatures={},undoStack=[],idleGuard=null,auditRows=[],absentTeacherNames=[],selectedAbsentTeachers=new Set(),manualAbsentName='',manualAbsentExplicit=false,reserveCanEdit=false;
 try{sessionStorage.removeItem('saad-reserve-admin-session')}catch(_){}
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
 const MASTER_TEACHERS=[{"name":"خليل اسلامية","base":10,"extra":7,"eligible":true},{"name":"سرحان الريسي","base":20,"extra":0,"eligible":true},{"name":"احمد الخزيمي","base":25,"extra":0,"eligible":false},{"name":"أحمد البلوشي","base":20,"extra":0,"eligible":true},{"name":"ياسر الذهلي","base":25,"extra":0,"eligible":false},{"name":"سعيد العبري","base":20,"extra":0,"eligible":true},{"name":"خليفة قناص","base":12,"extra":7,"eligible":true},{"name":"سالم المعمري","base":12,"extra":5,"eligible":true},{"name":"احمد الشرقي","base":18,"extra":0,"eligible":true},{"name":"محمد سليمان","base":19,"extra":0,"eligible":true},{"name":"ناصر الخزيمي","base":18,"extra":0,"eligible":true},{"name":"علي المعمري","base":14,"extra":3,"eligible":true},{"name":"مصعب العوضي","base":21,"extra":0,"eligible":true},{"name":"خليل عربي","base":21,"extra":0,"eligible":false},{"name":"جمعه البلوشي","base":21,"extra":0,"eligible":true},{"name":"سعيد الحضرمي","base":12,"extra":7,"eligible":true},{"name":"احمد الكعبي","base":24,"extra":0,"eligible":true},{"name":"حمد السعدي","base":24,"extra":0,"eligible":true},{"name":"محمد ابراهيم","base":24,"extra":0,"eligible":true},{"name":"طارق المزروعي","base":18,"extra":0,"eligible":true},{"name":"محمد الخزيمي","base":18,"extra":0,"eligible":true},{"name":"فيصل القمشوعي","base":24,"extra":0,"eligible":true},{"name":"اسماعيل البلوشي","base":7,"extra":7,"eligible":true},{"name":"خميس المزروعي","base":14,"extra":5,"eligible":true},{"name":"محمد المعمري","base":21,"extra":0,"eligible":true},{"name":"مصطفى","base":21,"extra":0,"eligible":true},{"name":"راشد المزروعي","base":21,"extra":0,"eligible":false},{"name":"خليفة شلتوت","base":21,"extra":0,"eligible":true},{"name":"عبدالرحيم طلعت","base":21,"extra":0,"eligible":true},{"name":"محمود","base":21,"extra":0,"eligible":true},{"name":"كريم سعيد","base":21,"extra":0,"eligible":true},{"name":"علي السعدي","base":20,"extra":0,"eligible":true},{"name":"علي العبري","base":15,"extra":3,"eligible":true},{"name":"خليفة حمدان","base":16,"extra":0,"eligible":true},{"name":"راشد الكعبي","base":15,"extra":0,"eligible":true},{"name":"يونس الكعبي","base":18,"extra":0,"eligible":true},{"name":"عبدالله المعمري","base":18,"extra":0,"eligible":true},{"name":"وليد الريسي","base":18,"extra":3,"eligible":true},{"name":"خليفة سعيد","base":12,"extra":7,"eligible":true},{"name":"ابراهيم الهاشمي","base":20,"extra":0,"eligible":true},{"name":"ناصر بريك","base":16,"extra":0,"eligible":false},{"name":"علي ميران","base":16,"extra":0,"eligible":true},{"name":"سعيد المخمري","base":20,"extra":0,"eligible":false},{"name":"احمد مسعود","base":24,"extra":0,"eligible":true},{"name":"عبدالله الشرقي","base":16,"extra":0,"eligible":true},{"name":"جمعة المعمري","base":16,"extra":0,"eligible":true},{"name":"راشد المعمري","base":16,"extra":0,"eligible":true},{"name":"عبدالله المقبالي","base":11,"extra":0,"eligible":false},{"name":"علي المقبالي","base":13,"extra":0,"eligible":true},{"name":"خالد المقبالي","base":24,"extra":0,"eligible":true},{"name":"محمد الهنائي","base":24,"extra":0,"eligible":true},{"name":"عبدالله حسن","base":17,"extra":0,"eligible":false},{"name":"عمر البلوشي","base":7,"extra":0,"eligible":true},{"name":"عزام علي","base":4,"extra":0,"eligible":true},{"name":"محمد حمد","base":4,"extra":0,"eligible":true},{"name":"عبدالرحمن قاسم","base":4,"extra":0,"eligible":true},{"name":"أحمد العجمي","base":2,"extra":0,"eligible":true}];
@@ -198,8 +207,10 @@ function updateSaveState(state){
 function applyReservePermissions(){
  const canEdit=SaadAdmin.canEdit(reservePrincipal,'reserve');
  document.body.classList.toggle('admin-view-only',!canEdit);
+ reserveCanEdit=canEdit;
  document.querySelectorAll('.admin-edit-only,.reserveSel,.classEdit,.del,.exceptionBtn,.baseEdit').forEach(el=>{el.disabled=!canEdit;});
- for(const id of ['absent','period','className','newTeacherName','newTeacherBase']){const el=document.getElementById(id);if(el)el.disabled=!canEdit;}
+ for(const id of ['period','className','newTeacherName','newTeacherBase']){const el=document.getElementById(id);if(el)el.disabled=!canEdit;}
+ renderAbsentPicker();
  const undo=document.getElementById('undoReserve');if(undo)undo.disabled=!canEdit||!undoStack.length;
  const adminTab=document.getElementById('adminTab');if(adminTab)adminTab.hidden=reservePrincipal?.role!=='owner'||reserveAuth?.legacy;
 }
@@ -223,18 +234,100 @@ async function approveDay(){
 }
 function reserveTeacherLabel(n){return ['عزام علي','محمد حمد','عبدالرحمن قاسم','أحمد العجمي'].includes(n)?n+' (معلم متدرب)':n}function opts(el,arr){el.replaceChildren(...arr.map(x=>new Option(reserveTeacherLabel(x),x)))}
 opts(day,DAYS);opts(period,[1,2,3,4,5,6,7,8]);
+function absentLessonCount(name){
+ const ds=S.schedule?.[name]?.[day.value]||{};
+ return Object.values(ds).filter(Boolean).length;
+}
+function visibleAbsentTeachers(){
+ return SaadAbsentPicker.filterTeachers(absentTeacherNames,document.getElementById('absentSearch')?.value||'');
+}
+function renderAbsentPicker(){
+ const list=document.getElementById('absentList');if(!list)return;
+ const selected=[...selectedAbsentTeachers];
+ const count=document.getElementById('absentCount');
+ count.textContent='المحدد: '+selected.length;
+ const chips=document.getElementById('absentChips');
+ chips.replaceChildren();
+ if(!selected.length){
+  const empty=document.createElement('span');empty.className='absent-chips-empty';empty.textContent='لم يُحدد أي معلم بعد';chips.append(empty);
+ }else{
+  for(const name of selected){
+   const chip=document.createElement('span');chip.className='absent-chip';
+   const label=document.createElement('span');label.textContent=reserveTeacherLabel(name);
+   const remove=document.createElement('button');remove.type='button';remove.className='absent-chip-remove';remove.dataset.removeAbsent=name;remove.textContent='×';remove.disabled=!reserveCanEdit;
+   remove.setAttribute('aria-label','إزالة '+name+' من المحددين');
+   chip.append(label,remove);chips.append(chip);
+  }
+ }
+ const visible=visibleAbsentTeachers();
+ list.replaceChildren();
+ if(!visible.length){
+  const empty=document.createElement('p');empty.className='absent-empty';empty.textContent='لا يوجد معلم يطابق البحث.';list.append(empty);
+ }else{
+  for(const name of visible){
+   const row=document.createElement('label');
+   row.className='absent-option'+(selectedAbsentTeachers.has(name)?' is-selected':'');
+   const check=document.createElement('input');
+   check.type='checkbox';check.className='absent-check';check.value=name;
+   check.checked=selectedAbsentTeachers.has(name);check.disabled=!reserveCanEdit;
+   check.setAttribute('aria-label','تحديد '+name+' غائبًا');
+   const text=document.createElement('span');text.className='absent-option-name';text.textContent=reserveTeacherLabel(name);
+   const lessons=document.createElement('span');lessons.className='absent-option-lessons';
+   const n=absentLessonCount(name);lessons.textContent=n?('حصص '+day.value+': '+n):('لا حصص '+day.value);
+   row.append(check,text,lessons);list.append(row);
+  }
+ }
+ const manual=document.getElementById('manualAbsent');
+ if(selected.length===1){manualAbsentName=selected[0];manualAbsentExplicit=false;}
+ else if(!manualAbsentExplicit||!selected.includes(manualAbsentName)){manualAbsentName='';manualAbsentExplicit=false;}
+ manual.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';
+ placeholder.textContent=selected.length?'اختر معلم الحصة اليدوية من المحددين':'حدّد معلمًا غائبًا أولًا';
+ manual.append(placeholder);
+ for(const name of selected){
+  const option=document.createElement('option');option.value=name;option.textContent=reserveTeacherLabel(name);manual.append(option);
+ }
+ manual.value=manualAbsentName;
+ manual.disabled=!reserveCanEdit||!selected.length;
+ for(const id of ['absentSearch','selectVisibleAbsent','clearAbsentSelection']){
+  const el=document.getElementById(id);if(el)el.disabled=!reserveCanEdit;
+ }
+ const clear=document.getElementById('clearAbsentSelection');
+ if(clear)clear.disabled=!reserveCanEdit||!selected.length;
+}
 function fillTeachers(){
- const previousAbsent=[...absent.selectedOptions].map(x=>x.value);
  // يشمل الغائبين أصحاب الجدول والمعلمين المضافين للإدارة، ولا يقتصر على المؤهلين للاحتياط.
- const allTeachers=[...new Set([
+ absentTeacherNames=[...new Set([
   ...Object.keys(S.schedule||{}),
   ...S.teachers.map(t=>t.name),
   ...S.records.map(r=>r.absent).filter(Boolean)
  ])].sort((a,b)=>a.localeCompare(b,'ar'));
- opts(absent,allTeachers);
- [...absent.options].forEach(o=>o.selected=previousAbsent.includes(o.value));
+ renderAbsentPicker();
 }
 fillTeachers();
+document.getElementById('absentSearch').addEventListener('input',renderAbsentPicker);
+document.getElementById('absentList').addEventListener('change',event=>{
+ const check=event.target.closest('.absent-check');if(!check||!reserveCanEdit)return;
+ selectedAbsentTeachers=SaadAbsentPicker.toggleSelection(selectedAbsentTeachers,check.value,check.checked);
+ renderAbsentPicker();
+ document.querySelector('.absent-check[value="'+CSS.escape(check.value)+'"]')?.focus({preventScroll:true});
+});
+document.getElementById('absentChips').addEventListener('click',event=>{
+ const remove=event.target.closest('[data-remove-absent]');if(!remove||!reserveCanEdit)return;
+ selectedAbsentTeachers=SaadAbsentPicker.toggleSelection(selectedAbsentTeachers,remove.dataset.removeAbsent,false);
+ renderAbsentPicker();document.getElementById('absentSearch')?.focus({preventScroll:true});
+});
+document.getElementById('selectVisibleAbsent').addEventListener('click',()=>{
+ if(!reserveCanEdit)return;
+ selectedAbsentTeachers=SaadAbsentPicker.selectVisible(selectedAbsentTeachers,visibleAbsentTeachers());
+ renderAbsentPicker();
+ notify('المحدد الآن: '+selectedAbsentTeachers.size+' معلمًا.');
+});
+document.getElementById('clearAbsentSelection').addEventListener('click',()=>{
+ if(!reserveCanEdit)return;
+ selectedAbsentTeachers=new Set();manualAbsentName='';manualAbsentExplicit=false;renderAbsentPicker();notify('مُسح تحديد الغائبين.');
+});
+document.getElementById('manualAbsent').addEventListener('change',event=>{manualAbsentName=event.target.value;manualAbsentExplicit=!!manualAbsentName;});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');render()});
 const recForDate=()=>S.records.filter(r=>r.date===date.value);
 function reserveCount(name){return S.records.filter(r=>r.reserve===name&&(!S.cycleStart||r.date>=S.cycleStart)).length}
@@ -401,22 +494,34 @@ document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{snapshotUndo('حذف
  teachersBody.innerHTML=S.teachers.map(t=>{let rc=reserveCount(t.name),a=t.base+t.extra+rc,rem=t.eligible===false||FULL_RESERVE_EXCLUSIONS.has(t.name)||!S.schedule?.[t.name]?0:Math.max(0,reserveCycleLimit(t)-rc);const task=ADMIN_ASSIGNMENTS[t.name]||(RESERVE_TRAINEES.has(t.name)?{role:"معلم متدرب — الاحتياط حتى الحصة السادسة"}:null), hasSchedule=Boolean(S.schedule?.[t.name]), excluded=FULL_RESERVE_EXCLUSIONS.has(t.name)||t.eligible===false;return `<tr><td><strong>${reserveTeacherLabel(t.name)}</strong>${task?`<div class="muted">${task.role}</div>`:''}</td><td><input class="baseEdit no-print" data-name="${t.name}" type="number" min="0" max="25" value="${t.base}" style="width:75px;padding:6px"><span class="print-only">${t.base}</span></td><td><strong>${t.extra}</strong></td><td>${rc}</td><td><b>${a}</b></td><td>${rem}</td><td>${excluded?'<span class="badge off">مستبعد</span>':!hasSchedule?'<span class="badge warn">بلا جدول معتمد</span>':rc>=reserveCycleLimit(t)?'<span class="badge off">أكمل النصاب</span>':'<span class="badge ok">متاح</span>'}</td></tr>`}).join('');
 }
 function extractAbsentLessons(){
- const names=[...absent.selectedOptions].map(x=>x.value),d=day.value;
- if(!names.length){notify('اختر معلمًا غائبًا واحدًا على الأقل.');return}
- snapshotUndo('استخراج حصص الغائبين');let added=0,missing=[];
- for(const name of names){
-  const ds=S.schedule?.[name]?.[d];
-  const lessons=ds?Object.entries(ds).filter(([p,c])=>c).map(([p,c])=>({period:+p,className:c})).sort((a,b)=>a.period-b.period):[];
-  if(!lessons.length){missing.push(name);continue;}
-  lessons.forEach(x=>{if(!S.records.some(r=>r.date===date.value&&r.day===d&&r.absent===name&&r.period===x.period)){S.records.push({id:Date.now()+Math.random(),date:date.value,day:d,absent:name,period:x.period,className:x.className,reserve:''});added++}});
- }
- save();render();
- notify(added?'أُضيفت '+added+' حصة إلى مسودة اليوم.':'حصص الغائبين المختارين مضافة بالفعل لهذا اليوم.');
- if(missing.length)notify('لا توجد حصص أصلية في هذا اليوم لـ: '+missing.join('، '));
+ const plan=SaadAbsentPicker.planExtraction({
+  records:S.records,schedule:S.schedule,selected:[...selectedAbsentTeachers],
+  date:date.value,day:day.value,makeId:()=>Date.now()+Math.random()
+ });
+ if(!plan.names.length){notify('ضع علامة ✓ بجانب معلم غائب واحد على الأقل.');document.getElementById('absentSearch')?.focus();return}
+ if(plan.rows.length){snapshotUndo('استخراج حصص الغائبين');S.records.push(...plan.rows);save();}
+ render();renderAbsentPicker();
+ const parts=['حددت '+plan.names.length+' معلمًا'];
+ parts.push(plan.rows.length?'أُضيفت '+plan.rows.length+' حصة إلى مسودة اليوم':'لم تُضف حصص جديدة');
+ if(plan.duplicates)parts.push(plan.duplicates+' حصة مضافة مسبقًا فلم تتكرر');
+ if(plan.missing.length)parts.push('لا حصص أصلية في '+day.value+' لـ: '+plan.missing.join('، '));
+ notify(parts.join('؛ ')+'.');
 }
 loadAbsent.onclick=extractAbsentLessons;
 
-addAbs.onclick=()=>{const name=absent.selectedOptions[0]?.value;if(!name){notify('اختر المعلم الغائب أولًا.');return}if(S.records.some(r=>r.date===date.value&&r.absent===name&&r.period===+period.value)){notify('هذه الحصة مضافة مسبقًا لهذا المعلم.');return}snapshotUndo('إضافة حصة يدوية');S.records.push({id:Date.now()+Math.random(),date:date.value,day:day.value,absent:name,period:+period.value,className:className.value.trim(),reserve:''});save();render()};
+addAbs.onclick=()=>{
+ const selected=[...selectedAbsentTeachers];
+ if(!selected.length){notify('ضع علامة ✓ بجانب المعلم الغائب أولًا.');document.getElementById('absentSearch')?.focus();return}
+ const name=document.getElementById('manualAbsent').value||manualAbsentName;
+ if(!name||!selected.includes(name)){
+  notify('حددت '+selected.length+' معلمين؛ اختر «معلم الحصة اليدوية» من المحددين قبل الإضافة.');
+  document.getElementById('manualAbsent')?.focus();return;
+ }
+ if(S.records.some(r=>r.date===date.value&&r.absent===name&&r.period===+period.value)){notify('هذه الحصة مضافة مسبقًا لهذا المعلم.');return}
+ snapshotUndo('إضافة حصة يدوية');
+ S.records.push({id:Date.now()+Math.random(),date:date.value,day:day.value,absent:name,period:+period.value,className:className.value.trim(),reserve:''});
+ save();render();renderAbsentPicker();notify('أُضيفت حصة يدوية للمعلم '+name+'.');
+};
 auto.onclick=()=>{
  const rs=recForDate().filter(r=>r.day===day.value).sort(compareAbsentLessons);
  const invalid=rs.filter(r=>r.reserve&&(!S.teachers.some(t=>t.name===r.reserve&&!hardBlocked(t,r))));
@@ -438,8 +543,8 @@ function setWorkingDate(value){
  date.value=d.toISOString().slice(0,10);day.value=DAYS[d.getUTCDay()];
 }
 setWorkingDate(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
-date.onchange=()=>{const requested=date.value;if(!requested)return;setWorkingDate(requested);if(date.value!==requested)notify('تم اختيار الأحد التالي؛ أيام العمل من الأحد إلى الخميس.');render()};
-day.onchange=()=>{const d=new Date(date.value+'T12:00:00Z');if(Number.isNaN(d.getTime()))return;d.setUTCDate(d.getUTCDate()+DAYS.indexOf(day.value)-d.getUTCDay());date.value=d.toISOString().slice(0,10);render()};
+date.onchange=()=>{const requested=date.value;if(!requested)return;setWorkingDate(requested);if(date.value!==requested)notify('تم اختيار الأحد التالي؛ أيام العمل من الأحد إلى الخميس.');render();renderAbsentPicker()};
+day.onchange=()=>{const d=new Date(date.value+'T12:00:00Z');if(Number.isNaN(d.getTime()))return;d.setUTCDate(d.getUTCDate()+DAYS.indexOf(day.value)-d.getUTCDay());date.value=d.toISOString().slice(0,10);render();renderAbsentPicker()};
 const st=document.createElement('style');st.textContent='.print-only{display:none}@media print{.print-only{display:inline}.reserveSel{display:none!important}}';document.head.appendChild(st);
 
 const RESERVE_PRINT_FONTS={
