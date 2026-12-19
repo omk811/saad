@@ -57,5 +57,5 @@ test('hero text stays readable on light and dark headers', () => {
   // Watermark sits behind card text, never over it.
   assert.match(css, /\.card\.featured::before\{[^}]*z-index:-1/);
   // Cache busting for the fixed layer.
-  assert.match(read('sw.js'), /v4-20261218r2/);
+  assert.match(read('sw.js'), /v5-20261219/);
 });
