@@ -16,7 +16,7 @@
   <script src="teacher-timetable/assets/dashboard.js?v=20261204r2" defer></script>
 <link rel="stylesheet" href="teacher-timetable/assets/appearance.css?v=20261206"><script src="teacher-timetable/assets/appearance.js?v=20261206"></script><style>
 #saadNews{width:min(540px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid var(--saad-line);border-radius:20px;padding:24px;background:var(--saad-surface);color:var(--saad-ink);box-shadow:0 20px 60px #0004;direction:rtl}#saadNews::backdrop{background:#0b2025a6}#saadNews h2{margin:0 0 6px;font-size:1.4rem}#saadNews p{color:var(--saad-muted)}#saadNews li{padding:8px 0;line-height:1.8}#saadNews .news-close{background:#125c50;color:white;border:0;border-radius:10px;padding:10px 22px;min-height:44px;font:inherit;cursor:pointer}#saadNewsOpen{font:inherit;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--saad-line);border-radius:12px;background:var(--saad-surface);color:var(--saad-ink)}@media print{#saadNews,#saadNewsOpen{display:none!important}}
-</style><link rel="stylesheet" href="teacher-timetable/assets/design.css?v=20261218r2"></head>
+</style><link rel="stylesheet" href="teacher-timetable/assets/design.css?v=20261218r2"><link rel="stylesheet" href="teacher-timetable/assets/teacher-tools.css?v=20261219"></head>
 <body>
   <a class="skip-link" href="#main-content">انتقل إلى الخدمات</a>
   <div class="topbar-wrap">
@@ -47,6 +47,7 @@
   </header>
 
   <main class="shell" id="main-content">
+    <section class="tt-panel" id="teacherHome" aria-label="بوابتي الشخصية"></section>
     <section class="school-dashboard" data-school-dashboard aria-label="حالة اليوم الدراسي"><article><h2>الحصة الحالية</h2><strong data-current>—</strong><small data-remaining></small></article><article><h2>الحصة التالية</h2><strong data-next>—</strong></article><p data-network role="status"></p></section>
     <div class="section-heading"><h2>خدمات المعلمين</h2><span>أدوات يومك المدرسي</span></div>
     <nav class="cards" aria-label="خدمات المعلمين ودفتر الاحتياط">
@@ -64,7 +65,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
         </span>
         <h2>جدولي الأسبوعي</h2>
-        <p>حصص الأسبوع والمواد والشعب، وتبديل حصص اليوم دون تعارض، والطباعة A4.</p>
+        <p>ملخص نصابك وشاغراتك، ونسخ الجدول وإضافته للتقويم، وتبديل الحصص والطباعة A4.</p>
         <span class="card-foot"><span>عرض الجدول الأسبوعي</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
@@ -73,7 +74,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         </span>
         <h2>الشعب والحصص</h2>
-        <p>معلمو كل شعبة، والبحث السريع عن المعلم حسب اليوم والحصة.</p>
+        <p>من يدرّس الشعبة الآن، وأين المعلم، ومن الشاغر في أي حصة.</p>
         <span class="card-foot"><span>البحث في الشعب</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
@@ -82,10 +83,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </span>
         <h2>اجتماعات المواد</h2>
-        <p>ابحث عن الأوقات المشتركة لتفرغ معلمي المادة دون تعارض مع الحصص.</p>
+        <p>مواعيد مشتركة مرتبة من الأنسب، لحصة أو حصتين، مع مجموعات محفوظة ودعوة جاهزة.</p>
         <span class="card-foot"><span>تنسيق اجتماع</span><span class="open" aria-hidden="true">←</span></span>
       </a>
 
+    </nav>
+
+    <div class="section-heading tt-admin-heading"><h2>خدمات إدارية محمية</h2><span>للمسؤولين بالرمز الإداري</span></div>
+    <nav class="cards admin-cards" aria-label="الخدمات الإدارية المحمية">
       <a class="card gold" href="reserve.html">
         <span class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
@@ -146,5 +151,5 @@
 
   <footer>إعداد وتطوير الأستاذ خليل البلوشي · مدرسة سعد بن معاذ للتعليم الأساسي</footer>
   <script src="teacher-timetable/assets/portal.js?v=20261204" defer></script>
-<dialog id="saadNews" aria-labelledby="saadNewsTitle"><h2 id="saadNewsTitle">جديد بوابة سعد الرقمية</h2><p>تحديثات ٦ ديسمبر ٢٠٢٦</p><ul><li><strong>تبديل الحصص:</strong> من جدولي الأسبوعي، ليوم واحد دون رمز، بعد فحص التعارض. يتطلب تفعيل الخادم.</li><li><strong>المظهر:</strong> نهاري وليلي وتلقائي مع حفظ الاختيار.</li><li><strong>منظّم المراقبة:</strong> بوابة إدارية محمية، مع دعم الحفظ السحابي بعد تفعيل الخادم.</li></ul><form method="dialog"><button class="news-close" autofocus>إغلاق</button></form></dialog><script src="teacher-timetable/assets/news.js?v=20261206" defer></script></body>
+<dialog id="saadNews" aria-labelledby="saadNewsTitle"><h2 id="saadNewsTitle">جديد بوابة سعد الرقمية</h2><p>تحديثات ١٩ ديسمبر ٢٠٢٦</p><ul><li><strong>بوابتي الشخصية:</strong> اختر اسمك مرة واحدة لتظهر حصتك الحالية والتالية وتغييرات يومك واختصاراتك.</li><li><strong>جدولي الأسبوعي:</strong> ملخص النصاب والشاغرات، ونسخ الجدول، وإضافته إلى تقويم الهاتف.</li><li><strong>الشعب والحصص:</strong> من يدرّس الآن، وأين المعلم، ومن الشاغر.</li><li><strong>اجتماعات المواد:</strong> مواعيد مرتبة من الأنسب لحصة أو حصتين، ومجموعات محفوظة ودعوة جاهزة للنسخ.</li></ul><form method="dialog"><button class="news-close" autofocus>إغلاق</button></form></dialog><script src="teacher-timetable/assets/meeting-data.js?v=20261206r3" defer></script><script src="teacher-timetable/assets/subjects.js?v=20261204" defer></script><script src="teacher-timetable/assets/school-times.js?v=20261204" defer></script><script src="teacher-timetable/assets/teacher-tools.js?v=20261219" defer></script><script src="teacher-timetable/assets/news.js?v=20261219" defer></script></body>
 </html>

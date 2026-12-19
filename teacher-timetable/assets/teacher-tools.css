@@ -1,0 +1,62 @@
+/* أدوات المعلم اليومية — بوابة سعد */
+.tt-panel{box-sizing:border-box;margin:18px 0;padding:clamp(16px,3vw,24px);border:1px solid var(--saad-line,var(--line,#d8e4df));border-radius:20px;background:var(--saad-surface,var(--surface,#fff));color:var(--saad-ink,var(--ink,#0f2b2e));box-shadow:var(--saad-shadow,0 12px 32px -12px rgba(15,43,46,.12))}
+.tt-panel *{box-sizing:border-box}
+.tt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.tt-panel h3{color:inherit}
+.tt-head h2{margin:0;font-size:clamp(1.15rem,2.5vw,1.45rem);line-height:1.5;color:inherit}
+.tt-head p,.tt-note{margin:4px 0 0;color:var(--saad-muted,var(--muted,#51686b));line-height:1.8}
+.tt-eyebrow{display:inline-block;margin-bottom:4px;color:#8a5a12;font-weight:800;font-size:.85rem}
+html[data-saad-theme="dark"] .tt-eyebrow{color:#eac487}
+.tt-identity{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.tt-field{display:grid;gap:6px;min-width:min(280px,100%);font-weight:700}
+.tt-field select,.tt-field input{min-height:48px;width:100%;padding:8px 12px;border:1px solid var(--saad-line,var(--line,#cbdcd6));border-radius:12px;background:var(--saad-surface,var(--surface,#fff));color:var(--saad-ink,var(--ink,#0f2b2e));font:inherit}
+.tt-btn,.tt-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:9px 16px;border:1px solid #0c4a42;border-radius:12px;background:#0c4a42;color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.tt-btn.secondary,.tt-link.secondary{background:var(--saad-primary-soft,var(--green-soft,#e7f3ef));color:#0c4a42;border-color:#9fc4b8}
+.tt-btn.gold{background:#f3e5c8;color:#5f3d08;border-color:#c9a45c}
+.tt-btn:disabled{opacity:.55;cursor:not-allowed}
+.tt-btn:focus-visible,.tt-link:focus-visible,.tt-field select:focus-visible,.tt-chip:focus-visible{outline:3px solid #b8862f;outline-offset:2px}
+html[data-saad-theme="dark"] .tt-btn,html[data-saad-theme="dark"] .tt-link{background:#87d6bb;color:#0b2b26;border-color:#87d6bb}
+html[data-saad-theme="dark"] .tt-btn.secondary,html[data-saad-theme="dark"] .tt-link.secondary{background:#25473f;color:#d9f4e9;border-color:#4d776c}
+html[data-saad-theme="dark"] .tt-btn.gold{background:#403322;color:#f5dfae;border-color:#a9823f}
+.tt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.tt-card{padding:16px;border:1px solid var(--saad-line,var(--line,#d8e4df));border-radius:16px;background:var(--saad-primary-soft,var(--green-soft,#eef6f2));color:var(--saad-ink,var(--ink,#0f2b2e))}
+.tt-card.gold{background:var(--saad-gold-soft,#faf3e7)}
+.tt-card h3{margin:0 0 6px;font-size:1rem}
+.tt-card strong{display:block;font-size:1.25rem;line-height:1.6}
+.tt-card p{margin:4px 0;color:var(--saad-muted,var(--muted,#51686b));line-height:1.75}
+.tt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.tt-stat{padding:14px;border-radius:14px;background:var(--saad-primary-soft,var(--green-soft,#eef6f2));text-align:center}
+.tt-stat b{display:block;font-size:1.55rem;line-height:1.35;color:#0c4a42}
+html[data-saad-theme="dark"] .tt-stat b{color:#a2e6cf}
+.tt-stat span{color:var(--saad-muted,var(--muted,#51686b));font-weight:700}
+.tt-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.tt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tt-chip{min-height:42px;padding:7px 13px;border:1px solid #9fc4b8;border-radius:999px;background:var(--saad-surface,var(--surface,#fff));color:var(--saad-ink,var(--ink,#0f2b2e));font:inherit;font-weight:700;cursor:pointer}
+.tt-chip:hover{border-color:#b8862f;background:var(--saad-gold-soft,#faf3e7)}
+.tt-status{min-height:1.8em;margin:10px 0 0;color:var(--saad-muted,var(--muted,#51686b));line-height:1.8}
+.tt-changes{margin:12px 0 0;padding:12px 16px;border-inline-start:5px solid #b8862f;border-radius:12px;background:var(--saad-gold-soft,#faf3e7);line-height:1.85}
+.tt-changes ul{margin:6px 0 0;padding-inline-start:20px}
+.tt-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;align-items:end}
+.tt-result{margin-top:14px;padding:16px;border:1px dashed #9fc4b8;border-radius:16px;line-height:1.9}
+.tt-result h3{margin:0 0 6px}
+.tt-list{margin:8px 0 0;padding-inline-start:20px;line-height:1.9}
+.tt-slot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 15px;margin-top:10px;border:1px solid var(--saad-line,var(--line,#d8e4df));border-radius:14px;background:var(--saad-surface,var(--surface,#fff))}
+.tt-slot.best{border-color:#b8862f;background:var(--saad-gold-soft,#faf3e7)}
+.tt-slot small{display:block;color:var(--saad-muted,var(--muted,#51686b));line-height:1.7}
+.tt-rank{display:inline-grid;place-items:center;width:34px;height:34px;margin-inline-end:8px;border-radius:50%;background:#0c4a42;color:#fff;font-weight:800}
+html[data-saad-theme="dark"] .tt-rank{background:#87d6bb;color:#0b2b26}
+.tt-admin-heading{margin-top:30px}
+.cards.admin-cards{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.cards.admin-cards .card{padding:18px 20px}
+.cards.admin-cards .card-icon{width:42px;height:42px}
+.cards.admin-cards .card h2{font-size:1.12rem}
+.cards.admin-cards .card p{font-size:.94rem}
+#weekBody tr.tt-today-row>th{background:#f3e5c8!important;color:#5f3d08!important;box-shadow:inset 0 0 0 2px #b8862f}
+#weekBody td.tt-current-cell{outline:3px solid #b8862f;outline-offset:-3px;background:#faf3e7!important;color:#3d2b08!important}
+html[data-saad-theme="dark"] #weekBody tr.tt-today-row>th{background:#403322!important;color:#f5dfae!important}
+html[data-saad-theme="dark"] #weekBody td.tt-current-cell{background:#403322!important;color:#fff3d6!important}
+.tt-swap-impact{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--saad-primary-soft,var(--green-soft,#eef6f2));line-height:1.9}
+.tt-swap-impact strong{color:#0c4a42}
+html[data-saad-theme="dark"] .tt-swap-impact strong{color:#a2e6cf}
+@media(max-width:560px){.tt-panel{border-radius:16px}.tt-identity,.tt-actions{width:100%}.tt-identity .tt-field{flex:1}.tt-actions .tt-btn,.tt-actions .tt-link{flex:1 1 42%}.tt-slot{align-items:stretch}.tt-slot .tt-btn{width:100%}}
+@media print{.tt-no-print{display:none!important}.tt-panel{box-shadow:none}}
