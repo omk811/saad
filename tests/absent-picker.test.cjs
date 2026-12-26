@@ -57,5 +57,5 @@ test('reserve uses touch checkboxes, search, count, chips and explicit manual te
   const {cachePolicy}=require('../sw.js');
   assert.equal(cachePolicy('teacher-timetable/assets/absent-picker.js'),'asset');
   assert.equal(cachePolicy('reserve.html'),'none');
-  assert.match(read('sw.js'),/v7-20261219absent1/);
+  assert.match(read('sw.js'),/v8-20261226gates/);
 });

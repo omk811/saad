@@ -13,10 +13,10 @@ const timetablePages = ['admin', 'administration', 'all', 'classes', 'emergency'
 
 test('channel identity design layer is linked on every active page', () => {
   for (const p of rootPages) {
-    assert.match(read(p), /teacher-timetable\/assets\/design\.css\?v=20261218r2/, p);
+    assert.match(read(p), /teacher-timetable\/assets\/design\.css\?v=20261226gates/, p);
   }
   for (const p of timetablePages) {
-    assert.match(read(p), /assets\/design\.css\?v=20261218r2/, p);
+    assert.match(read(p), /assets\/design\.css\?v=20261226gates/, p);
   }
   const css = read('teacher-timetable/assets/design.css');
   assert.match(css, /@media screen\{/);
@@ -57,5 +57,5 @@ test('hero text stays readable on light and dark headers', () => {
   // Watermark sits behind card text, never over it.
   assert.match(css, /\.card\.featured::before\{[^}]*z-index:-1/);
   // Cache busting for the fixed layer.
-  assert.match(read('sw.js'), /v7-20261219absent1/);
+  assert.match(read('sw.js'), /v8-20261226gates/);
 });

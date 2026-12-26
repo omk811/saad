@@ -95,7 +95,8 @@ test('admin frontends lock, show state and never persist secrets',()=>{
  assert.doesNotMatch(admin+gate,/localStorage|sessionStorage|document\.cookie/);
  assert.match(admin,/idle/);assert.match(gate,/canEdit\(principal,'exam'\)/);
  const home=read('index.html');
- assert.match(home,/data-archived-service="true"[^>]*href="teacher-timetable\/students\.html"/);
+ assert.match(home,/gate-card" href="teacher-timetable\/administration\.html"/);
+ assert.match(home,/student-strip/);
  const{cachePolicy}=require('../sw.js');
  assert.equal(cachePolicy('reserve.html'),'none');assert.equal(cachePolicy('exam-planner.html'),'none');
  assert.equal(cachePolicy('teacher-timetable/assets/admin.js'),'asset');

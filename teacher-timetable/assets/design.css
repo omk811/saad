@@ -191,6 +191,35 @@
   /* شريط تمرير هادئ بهوية القناة */
   *{scrollbar-width:thin;scrollbar-color:rgba(18,99,86,.45) transparent}
 
+
+  /* بوابتا الرئيسية: معلمون مفتوحة وإدارية بالرمز */
+  .gates{margin-top:8px}
+  .gate-card{min-height:300px;padding:30px}
+  .gate-card h2{font-size:1.75rem;line-height:1.5}
+  .gate-card p{font-size:.98rem;margin-bottom:16px}
+  .gate-badge{
+    display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+    font-size:.8rem;font-weight:800;padding:5px 13px;border-radius:99px;margin-bottom:16px;
+  }
+  .gate-badge svg{width:15px;height:15px}
+  .gate-card.featured .gate-badge{background:rgba(243,229,200,.16);color:#f3e5c8;border:1px solid rgba(243,229,200,.45)}
+  .gate-card.gold .gate-badge{background:#f7ecd4;color:#6c4b1b;border:1px solid rgba(184,134,47,.45)}
+  html[data-saad-theme=dark] .gate-card.gold .gate-badge{background:#403322;color:#f2ca87;border-color:#715b3c}
+  .gate-services{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0}
+  .gate-services li{font-size:.82rem;font-weight:700;padding:6px 13px;border-radius:99px;line-height:1.6}
+  .gate-card.featured .gate-services li{background:rgba(255,255,255,.08);color:#f3e5c8;border:1px solid rgba(243,229,200,.4)}
+  .gate-card.gold .gate-services li{background:#f7ecd4;color:#6c4b1b;border:1px solid rgba(184,134,47,.35)}
+  html[data-saad-theme=dark] .gate-card.gold .gate-services li{background:#403322;color:#f2ca87;border-color:#715b3c}
+  .gate-card .card-icon{width:56px;height:56px;border-radius:17px}
+  .gate-card .card-icon svg{width:28px;height:28px}
+  .student-strip strong{color:var(--channel-teal)}
+  html[data-saad-theme=dark] .student-strip strong{color:#a2e6cf}
+  .affairs-heading{margin-top:34px}
+  @media(max-width:620px){
+    .gate-card{min-height:0;padding:24px}
+    .gate-card h2{font-size:1.45rem}
+  }
+
   @media(max-width:620px){
     .hero::after{font-size:6.5rem;top:-.5rem}
     header:not(.hero)::after{font-size:6rem;inset-inline-end:.5rem}

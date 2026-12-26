@@ -75,22 +75,23 @@ test('meeting slots are ranked and two-period meetings never cross recess', () =
   assert.match(tools.meetingInvite('اللغة العربية',['أ','ب'],two[0]),/الحصتان/);
 });
 
-test('displayed pages load teacher tools while archived services stay hidden', () => {
+test('displayed pages load teacher tools and home shows the two gates', () => {
   for (const page of ['index.html','teacher-timetable/now.html','teacher-timetable/weekly.html','teacher-timetable/classes.html','teacher-timetable/meetings.html']) {
     assert.match(read(page),/teacher-tools\.css\?v=20261219/,page);
     assert.match(read(page),/teacher-tools\.js\?v=20261219/,page);
   }
   const home = read('index.html');
   assert.match(home,/id="teacherHome"/);
-  assert.match(home,/خدمات إدارية محمية/);
-  assert.match(home,/cards admin-cards/);
-  for (const href of ['teacher-timetable/teachers.html','teacher-timetable/students.html','teacher-timetable/administration.html','teacher-timetable/readiness.html','teacher-timetable/student.html']) {
-    assert.match(home,new RegExp('<a hidden data-archived-service="true"[^>]+href="' + href.replaceAll('/','\\/') + '"'),href);
+  assert.match(home,/cards two gates/);
+  assert.match(home,/بوابة المعلمين/);
+  assert.match(home,/البوابة الإدارية/);
+  for (const href of ['teacher-timetable/teachers.html','teacher-timetable/administration.html']) {
+    assert.match(home,new RegExp('<a class="card [^"]*gate-card" href="' + href.replaceAll('/','\\/') + '"'),href);
   }
   assert.equal(cachePolicy('teacher-timetable/assets/teacher-tools.js'),'asset');
   assert.equal(cachePolicy('teacher-timetable/assets/teacher-tools.css'),'asset');
   assert.equal(cachePolicy('reserve.html'),'none');
   assert.equal(cachePolicy('exam-planner.html'),'none');
-  assert.match(read('sw.js'),/v7-20261219absent1/);
-  assert.match(read('index.html'),/تحديثات ١٩ ديسمبر ٢٠٢٦/);
+  assert.match(read('sw.js'),/v8-20261226gates/);
+  assert.match(read('index.html'),/تحديثات ٢٦ ديسمبر ٢٠٢٦/);
 });
