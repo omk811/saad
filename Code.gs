@@ -1082,10 +1082,18 @@ function schoolTodaySwapOptions_(d){
  return {date:ctx.date,lessons,options};
 }
 function schoolTodaySwapPublish_(d){
+ // حد معدل: تبديلات محدودة لكل معلم ولليوم كله، فالخدمة عامة للمعلمين بلا دخول
+ const cache=CacheService.getScriptCache(),day=serverNow().date;
+ const teacherKey='swap:'+day+':'+String(d.teacher||''),dayKey='swap:'+day+':all';
+ if(Number(cache.get(teacherKey)||0)>=3)throw Error('بلغت حد التبديلات لهذا اليوم؛ تواصل مع الإدارة.');
+ if(Number(cache.get(dayKey)||0)>=20)throw Error('بلغت تبديلات اليوم حدها؛ تواصل مع الإدارة.');
  const reason=String(d.reason||'');
  if(!['طارئ','استكمال نشاط','استكمال المنهج','تنسيق بين المعلمين'].includes(reason)||d.agreed!==true)throw Error('حدد السبب وأكد اتفاق المعلمين.');
  const options=schoolTodaySwapOptions_(d).options;
  const match=options.find(o=>o.group===d.group&&o.first===Number(d.first)&&o.second===Number(d.second)&&o.beforeSecond===d.beforeSecond);
  if(!match)throw Error('لم يعد التبديل متاحًا؛ أعد البحث عن البدائل.');
- return schoolPublishChange_({...match,date:d.date,type:'swap',reason});
+ const published=schoolPublishChange_({...match,date:d.date,type:'swap',reason});
+ cache.put(teacherKey,String(Number(cache.get(teacherKey)||0)+1),86400);
+ cache.put(dayKey,String(Number(cache.get(dayKey)||0)+1),86400);
+ return published;
 }
